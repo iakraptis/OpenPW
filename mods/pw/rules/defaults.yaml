@@ -16,6 +16,8 @@
 	HandicapFirepowerMultiplier:
 	HandicapDamageMultiplier:
 	HandicapProductionTimeMultiplier:
+	# A campaign unit's own attack, armour and hit points (PwStatsInit, written by the installer).
+	PwPlacedStats:
 
 # Drawn from the converted .chr art (sequences/<race>.yaml).
 ^SpriteActor:

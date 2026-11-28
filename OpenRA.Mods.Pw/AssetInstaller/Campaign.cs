@@ -73,6 +73,18 @@ namespace OpenRA.Mods.Pw.AssetInstaller
 			("E10", "elf-10"),
 			("E11", "elf-11"),
 			("E12", "elf-12"),
+			("D01", "demon-01"),
+			("D02", "demon-02"),
+			("D03", "demon-03"),
+			("D04", "demon-04"),
+			("D05", "demon-05"),
+			("D06", "demon-06"),
+			("D07", "demon-07"),
+			("D08", "demon-08"),
+			("D09", "demon-09"),
+			("D10", "demon-10"),
+			("D11", "demon-11"),
+			("D12", "demon-12"),
 		};
 
 		// Unit types the mod has no actor for yet: Alien4 (.chr 164, which no scenario places).
@@ -198,11 +210,14 @@ namespace OpenRA.Mods.Pw.AssetInstaller
 			s.Append("\nActors:\n");
 			s.Append(CultureInfo.InvariantCulture, $"\tSpawn0: mpspawn\n\t\tOwner: Neutral\n\t\tLocation: {camera.X},{camera.Y}\n");
 			Maps.AppendObjects(s, map);
+			var types = c.Game.Archive("Jw2_09.trc");
 			foreach (var u in units)
 			{
 				s.Append(CultureInfo.InvariantCulture, $"\tUnit{u.Slot}: {u.Actor}\n\t\tOwner: {names[u.Owner]}\n\t\tLocation: {u.X},{u.Y}\n");
 				if (u.Type < 96 || u.Type >= 160)
 					s.Append(CultureInfo.InvariantCulture, $"\t\tFacing: {u.Facing}\n");
+
+				AppendStats(s, u, new ChrFile(types.Read(u.Type)).Record);
 			}
 
 			// Unit availability, P_UB: a byte per player and type. A type nobody of its race may build is taken off the build
@@ -300,6 +315,32 @@ namespace OpenRA.Mods.Pw.AssetInstaller
 			var placed = units.Select(u => u.Slot).ToHashSet();
 			c.WriteText($"maps/{folder}/mission.lua", MissionLua(prefix, script, names, human, owners, playe, objective, ending,
 				camera, placed, image));
+		}
+
+		// A placed unit's own stats where they differ from its type's (.chr 0x154 hit points, 0x158 attack, 0x15c armour):
+		// story units have their own (D01's A-tamantar, a Wizard with 800 hit points, attack 100, armour 30), and the
+		// original plays them (seen: D01's Giant and Powerman beat Deca's undead). The mod's type stats stay the
+		// baseline: the differences are added to them (PwPlacedStats), and the hit points become a share of the damage
+		// taken. A unit placed hurt starts so (Health, a percentage).
+		static void AppendStats(StringBuilder s, Maps.Placed u, byte[] type)
+		{
+			var hp = BitConverter.ToInt32(type, 0x154);
+			var attack = u.Attack - BitConverter.ToInt32(type, 0x158);
+			var armor = u.Armor - BitConverter.ToInt32(type, 0x15c);
+			var damage = u.MaxHp > 0 && hp > 0 ? (int)Math.Round(hp * 100.0 / u.MaxHp) : 100;
+			if (attack != 0 || armor != 0 || damage != 100)
+			{
+				s.Append("\t\tPwStats:\n");
+				if (attack != 0)
+					s.Append(CultureInfo.InvariantCulture, $"\t\t\tAttack: {attack}\n");
+				if (armor != 0)
+					s.Append(CultureInfo.InvariantCulture, $"\t\t\tArmor: {armor}\n");
+				if (damage != 100)
+					s.Append(CultureInfo.InvariantCulture, $"\t\t\tDamage: {Math.Max(1, damage)}\n");
+			}
+
+			if (u.MaxHp > 0 && u.Hp > 0 && u.Hp < u.MaxHp)
+				s.Append(CultureInfo.InvariantCulture, $"\t\tHealth: {Math.Max(1, u.Hp * 100 / u.MaxHp)}\n");
 		}
 
 		// The unit tiers SET_NO_BASE_UNIT, _MIDDLE_ and _HIGH_ set, by race (Pw.exe tables 0x5476f4, 0x547734, 0x547794).
