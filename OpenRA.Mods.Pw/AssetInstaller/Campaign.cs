@@ -85,6 +85,18 @@ namespace OpenRA.Mods.Pw.AssetInstaller
 			("D10", "demon-10"),
 			("D11", "demon-11"),
 			("D12", "demon-12"),
+			("T01", "tyrano-01"),
+			("T02", "tyrano-02"),
+			("T03", "tyrano-03"),
+			("T04", "tyrano-04"),
+			("T05", "tyrano-05"),
+			("T06", "tyrano-06"),
+			("T07", "tyrano-07"),
+			("T08", "tyrano-08"),
+			("T09", "tyrano-09"),
+			("T10", "tyrano-10"),
+			("T11", "tyrano-11"),
+			("T12", "tyrano-12"),
 		};
 
 		// Unit types the mod has no actor for yet: Alien4 (.chr 164, which no scenario places).
