@@ -167,7 +167,6 @@ tooltip-stat-construction = Under construction: a Buildman inside is building it
 button-main-menu-intro = Intro
 tooltip-main-menu-intro-unavailable = The intro is not available yet.
 button-singleplayer-menu-campaign = Campaign
-label-campaign-title = Campaign
 button-campaign-primitive = Primitive
 button-campaign-elf = Elf
 button-campaign-tyrano = Tyrano
