@@ -4,6 +4,9 @@
 -- 1. Brawl: 30 Powermen sent with the Attack command at one of 30 enemy Powermen (which fight back) deal at least
 --    BrawlDamage to them by tick 150: they engage instead of queuing behind each other. By tick 1000 no unit stands idle near an enemy.
 -- 2. Bottleneck: 12 Powermen walk through a 2-cell gap in a wall of Houses, all through by tick 250.
+-- 4. Siege: 20 Powermen ordered at an enemy main building (a 6x4 Demon Den) all hit it by tick SiegeTicks: they take
+--    the cells all around it (MeleeAttack), not only the few within reach of its centre. Runs on 2026-11-29: the
+--    last first hit at tick 340-364; before the fix, never all 20 by tick 3000.
 -- 3. Head-on jam: 40 Powermen each way through one 2-cell gap; at least JamThrough of the 80 get through by tick
 --    3000 (a short blocked wait makes them re-route back and forth instead of waiting their turn).
 
@@ -14,8 +17,27 @@
 -- regressions. The jam let 57-70 through with a blocked wait of 40, 51-56 with 24 or 16, 35-38 with 8 and 22-25 with 4.
 local BrawlDamage = 760
 local JamThrough = 50
+local SiegeTicks = 450
 
 local me, foe
+
+local function Siege(y)
+    local den = Actor.Create("demon-demonden", true, { Owner = foe, Location = CPos.New(30, y) })
+    local attackers, hit, order = { }, { }, 0
+    for i = 0, 19 do attackers[#attackers + 1] = Actor.Create("primitive-powerman", true, { Owner = me, Location = CPos.New(12 + i % 4, y - 3 + math.floor(i / 4)) }) end
+    Trigger.OnDamaged(den, function(_, by)
+        for i, a in ipairs(attackers) do if a == by then hit[i] = true end end
+    end)
+    Later(1, function()
+        order = DateTime.GameTime
+        for _, a in ipairs(attackers) do a.Attack(den) end
+    end)
+    WaitFor("Siege: all 20 Powermen ordered at a Demon Den hit it by tick " .. SiegeTicks, SiegeTicks, function()
+        for i = 1, #attackers do if not hit[i] then return false end end
+        print("crowd: siege, the last first hit at tick " .. math.floor((DateTime.GameTime - order) / PwTime.TicksPerOriginal))
+        return true
+    end)
+end
 
 local function Brawl(y)
     local us, them = { }, { }
@@ -100,5 +122,6 @@ WorldLoaded = function()
     Brawl(5)
     Jam(20)
     Bottleneck(100)
+    Siege(75)
     FinishWhenDone("CROWD", 3100)
 end

@@ -119,18 +119,30 @@ namespace OpenRA.Mods.Pw.Activities
 
 				attackedOrdered = true;
 				engaged = ordered.Type == TargetType.Actor ? ordered.Actor : null;
-				QueueChild(new Attack(self, ordered, true, forceAttack, targetLineColor));
+				QueueAttack(self, ordered, forceAttack);
 				return false;
 			}
 
 			attackedOrdered = false;
 			var other = NearestReachableEnemy(self);
 			if (other.Type == TargetType.Actor)
-				QueueChild(new Attack(self, other, true, false, targetLineColor));
+				QueueAttack(self, other, false);
 			else
 				ticksToCheck = checkInterval;
 
 			return false;
+		}
+
+		// The engine's Attack, after walking next to the target if it isn't in reach yet. The engine's Attack walks into
+		// range itself (MoveWithinRange), but looks for cells only around the target's centre: for a 6x4 main building
+		// those are five cells along one side, and the attackers that found them taken stood behind each other. Next to
+		// any cell the target covers (MoveAdjacentTo, Util.AdjacentCells) is in a melee unit's reach on every side.
+		void QueueAttack(Actor self, in Target target, bool force)
+		{
+			if (target.Type == TargetType.Actor && !target.IsInRange(self.CenterPosition, attack.GetMaximumRangeVersusTarget(target)))
+				QueueChild(mobile.MoveToTarget(self, target, targetLineColor: targetLineColor));
+
+			QueueChild(new Attack(self, target, true, force, targetLineColor));
 		}
 
 		// How many other units of its owner are going for, or fighting, the given enemy in a melee attack.
@@ -198,10 +210,16 @@ namespace OpenRA.Mods.Pw.Activities
 			if (t.IsInRange(self.CenterPosition, range))
 				return true;
 
+			// Around each targetable position, not only the centre: a building is targetable at every cell it covers
+			// (^Building HitShape), and the cells within reach of a 6x4 main building's centre are its own but for five
+			// along one side; once those were taken, the rest of the attackers counted it as surrounded.
 			var map = self.World.Map;
-			foreach (var cell in map.FindTilesInCircle(map.CellContaining(t.CenterPosition), (range.Length + 1023) / 1024))
-				if (mobile.CanStayInCell(cell) && mobile.CanEnterCell(cell) && t.IsInRange(map.CenterOfCell(cell), range))
-					return true;
+			var radius = (range.Length + 1023) / 1024;
+			var seen = new HashSet<CPos>();
+			foreach (var position in t.Positions)
+				foreach (var cell in map.FindTilesInCircle(map.CellContaining(position), radius))
+					if (seen.Add(cell) && mobile.CanStayInCell(cell) && mobile.CanEnterCell(cell) && t.IsInRange(map.CenterOfCell(cell), range))
+						return true;
 
 			return false;
 		}
