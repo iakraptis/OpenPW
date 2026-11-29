@@ -24,6 +24,8 @@ demon-insect:
 	Builder:
 		Types: demon-demonden, demon-tomb, demon-deathden, demon-flyden, demon-magicden, demon-hell, demon-dirtyportal, demon-highportal, demon-volcano
 		Repairs: false
+	# It doesn't repair, and has no build sequence.
+	-WithFacingSpriteBody@REPAIR:
 	Buildable:
 		Description: description-demon-insect
 		Queue: demon-demonden
