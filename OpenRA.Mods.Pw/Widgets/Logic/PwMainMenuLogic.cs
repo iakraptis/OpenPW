@@ -30,6 +30,9 @@ namespace OpenRA.Mods.Pw.Widgets.Logic
 		const string Collection = "main-menu";
 		const int ScreenWidth = 800;
 		const int ScreenHeight = 600;
+		const int MissionsPerRace = 12;
+
+		static readonly string[] Races = { "primitive", "elf", "tyrano", "demon" };
 
 		readonly Widget surround, background, mainMenu, menus, panelButtons, version;
 		readonly (ButtonWidget Button, string Area)[] pictures;
@@ -83,24 +86,46 @@ namespace OpenRA.Mods.Pw.Widgets.Logic
 			pictures[3].Button.OnClick = () => credits.OnClick();
 
 			// Mod change: the Single Player menu's Missions (the engine's mission browser) gives way to Campaign, which
-			// offers the four races; a race starts its campaign's first mission (its briefing first, PwBriefing). The
-			// campaign menu takes the Single Player menu's place while it is open.
+			// offers the four races; a race shows its missions: the first, and each after one won (PwCampaignProgress,
+			// kept between games). A mission starts with its briefing (PwBriefing). The campaign menus take the Single
+			// Player menu's place while open.
 			var singleplayer = menus.Get("SINGLEPLAYER_MENU");
 			var campaign = menus.Get("CAMPAIGN_MENU");
+			var missions = menus.Get("CAMPAIGN_MISSIONS_MENU");
 			var singleplayerShown = singleplayer.IsVisible;
 			var campaignOpen = false;
+			string race = null;
 			singleplayer.IsVisible = () => singleplayerShown() && !campaignOpen;
-			campaign.IsVisible = () => singleplayerShown() && campaignOpen;
+			campaign.IsVisible = () => singleplayerShown() && campaignOpen && race == null;
+			missions.IsVisible = () => singleplayerShown() && campaignOpen && race != null;
 			singleplayer.Get("MISSIONS_BUTTON").IsVisible = () => false;
 			singleplayer.Get<ButtonWidget>("CAMPAIGN_BUTTON").OnClick = () => campaignOpen = true;
 			campaign.Get<ButtonWidget>("CAMPAIGN_BACK_BUTTON").OnClick = () => campaignOpen = false;
-			foreach (var race in new[] { "primitive", "elf", "tyrano", "demon" })
+			missions.Get<ButtonWidget>("MISSIONS_BACK_BUTTON").OnClick = () => race = null;
+			foreach (var r in Races)
 			{
-				var button = campaign.Get<ButtonWidget>(race.ToUpperInvariant() + "_BUTTON");
-				var first = $"{race}-01";
-				button.IsDisabled = () => CampaignMap(first) == null;
+				var button = campaign.Get<ButtonWidget>(r.ToUpperInvariant() + "_BUTTON");
+				button.IsDisabled = () => CampaignMap(PwCampaignProgress.Folder(r, 1)) == null;
 				button.GetTooltipText = () => button.IsDisabled() ? FluentProvider.GetMessage("tooltip-campaign-unavailable") : null;
-				button.OnClick = () => StartMission(first);
+				button.OnClick = () => race = r;
+			}
+
+			var raceNames = Races.ToDictionary(r => r, r => FluentProvider.GetMessage("button-campaign-" + r));
+			missions.Get<LabelWidget>("CAMPAIGN_MISSIONS_TITLE").GetText = () =>
+				race == null ? "" : FluentProvider.GetMessage("label-campaign-missions", "race", raceNames[race]);
+			for (var n = 1; n <= MissionsPerRace; n++)
+			{
+				var number = n;
+				var button = missions.Get<ButtonWidget>($"MISSION_{number:00}");
+				var text = FluentProvider.GetMessage("button-campaign-mission", "number", number);
+				button.GetText = () => text;
+				MapPreview Map() => race == null ? null : CampaignMap(PwCampaignProgress.Folder(race, number));
+				button.IsVisible = () => Map() != null;
+				button.IsDisabled = () => !PwCampaignProgress.IsOpen(race, number);
+				button.GetTooltipText = () => button.IsDisabled()
+					? FluentProvider.GetMessage("tooltip-campaign-mission-locked", "previous", number - 1)
+					: Map()?.Title;
+				button.OnClick = () => StartMission(PwCampaignProgress.Folder(race, number));
 			}
 
 			// Mod change: Exit stays on the submenus too (Single Player, Extras, Map Editor), not only on the main

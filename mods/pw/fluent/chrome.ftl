@@ -173,6 +173,9 @@ button-campaign-elf = Elf
 button-campaign-tyrano = Tyrano
 button-campaign-demon = Demon
 tooltip-campaign-unavailable = This campaign is not converted yet.
+label-campaign-missions = { $race } Campaign
+button-campaign-mission = Mission { $number }
+tooltip-campaign-mission-locked = Win mission { $previous } first.
 
 ## PwEndScreenWidget
 label-end-elapsed = Elapsed time { $time }

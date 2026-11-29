@@ -201,6 +201,112 @@ Container@MAINMENU:
 							Key: escape
 							Text: button-back
 							Font: Bold
+				# A race's missions (PwMainMenuLogic): the first, and each after one won (PwCampaignProgress); a mission's
+				# title is its tooltip.
+				Container@CAMPAIGN_MISSIONS_MENU:
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT
+					Visible: false
+					Children:
+						Label@CAMPAIGN_MISSIONS_TITLE:
+							Y: PARENT_HEIGHT / 2 - 100
+							Width: PARENT_WIDTH
+							Height: 30
+							Align: Center
+							Font: MediumBold
+							Contrast: true
+						Button@MISSION_01:
+							X: PARENT_WIDTH / 2 - 150
+							Y: PARENT_HEIGHT / 2 - 70
+							Width: 90
+							Height: 26
+							Font: Bold
+							TooltipContainer: TOOLTIP_CONTAINER
+						Button@MISSION_02:
+							X: PARENT_WIDTH / 2 - 45
+							Y: PARENT_HEIGHT / 2 - 70
+							Width: 90
+							Height: 26
+							Font: Bold
+							TooltipContainer: TOOLTIP_CONTAINER
+						Button@MISSION_03:
+							X: PARENT_WIDTH / 2 + 60
+							Y: PARENT_HEIGHT / 2 - 70
+							Width: 90
+							Height: 26
+							Font: Bold
+							TooltipContainer: TOOLTIP_CONTAINER
+						Button@MISSION_04:
+							X: PARENT_WIDTH / 2 - 150
+							Y: PARENT_HEIGHT / 2 - 38
+							Width: 90
+							Height: 26
+							Font: Bold
+							TooltipContainer: TOOLTIP_CONTAINER
+						Button@MISSION_05:
+							X: PARENT_WIDTH / 2 - 45
+							Y: PARENT_HEIGHT / 2 - 38
+							Width: 90
+							Height: 26
+							Font: Bold
+							TooltipContainer: TOOLTIP_CONTAINER
+						Button@MISSION_06:
+							X: PARENT_WIDTH / 2 + 60
+							Y: PARENT_HEIGHT / 2 - 38
+							Width: 90
+							Height: 26
+							Font: Bold
+							TooltipContainer: TOOLTIP_CONTAINER
+						Button@MISSION_07:
+							X: PARENT_WIDTH / 2 - 150
+							Y: PARENT_HEIGHT / 2 - 6
+							Width: 90
+							Height: 26
+							Font: Bold
+							TooltipContainer: TOOLTIP_CONTAINER
+						Button@MISSION_08:
+							X: PARENT_WIDTH / 2 - 45
+							Y: PARENT_HEIGHT / 2 - 6
+							Width: 90
+							Height: 26
+							Font: Bold
+							TooltipContainer: TOOLTIP_CONTAINER
+						Button@MISSION_09:
+							X: PARENT_WIDTH / 2 + 60
+							Y: PARENT_HEIGHT / 2 - 6
+							Width: 90
+							Height: 26
+							Font: Bold
+							TooltipContainer: TOOLTIP_CONTAINER
+						Button@MISSION_10:
+							X: PARENT_WIDTH / 2 - 150
+							Y: PARENT_HEIGHT / 2 + 26
+							Width: 90
+							Height: 26
+							Font: Bold
+							TooltipContainer: TOOLTIP_CONTAINER
+						Button@MISSION_11:
+							X: PARENT_WIDTH / 2 - 45
+							Y: PARENT_HEIGHT / 2 + 26
+							Width: 90
+							Height: 26
+							Font: Bold
+							TooltipContainer: TOOLTIP_CONTAINER
+						Button@MISSION_12:
+							X: PARENT_WIDTH / 2 + 60
+							Y: PARENT_HEIGHT / 2 + 26
+							Width: 90
+							Height: 26
+							Font: Bold
+							TooltipContainer: TOOLTIP_CONTAINER
+						Button@MISSIONS_BACK_BUTTON:
+							X: PARENT_WIDTH / 2 - WIDTH / 2
+							Y: PARENT_HEIGHT / 2 + 66
+							Width: 140
+							Height: 30
+							Key: escape
+							Text: button-back
+							Font: Bold
 				Container@EXTRAS_MENU:
 					Width: PARENT_WIDTH
 					Height: PARENT_HEIGHT
