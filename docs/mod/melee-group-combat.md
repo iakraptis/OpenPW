@@ -19,7 +19,11 @@ badly:
 4. **The Attack command stalls.** The command panel's Attack (attack-move) walks to a cell. The engine's walk ends
    when friendly units block the unit within 8 cells of that cell (`MoveTo(cell, 8)` in `AttackMove`), so a unit
    at the back can end its order 9 cells from the fight, beyond automatic targeting, and stand.
-5. **Long blocked waits.** A locomotor waits `WaitAverage` ticks behind a blocking unit before it looks for another
+5. **Large buildings.** The engine's `Attack` walks into range with `MoveWithinRange`, which looks for cells only
+   in a ring around the target's centre cell. For a 6x4 main building those are five cells along one side: the
+   attackers that found them taken stood behind each other, though most of the 24 cells around it were free. In our
+   test, 20 units ordered at a Demon Den never all reached it in 3000 ticks.
+6. **Long blocked waits.** A locomotor waits `WaitAverage` ticks behind a blocking unit before it looks for another
    way. Our tick-rate change had doubled it to 80 (about 3 s), which left units standing behind each other.
 
 ## The rules
@@ -94,10 +98,13 @@ It doesn't attack itself: it runs the engine's `Attack` as a child, and decides 
   1. The target is gone: if `groupWise` (and not a force attack), take `NextOfGroup` (nearest enemy within
      `SearchRadius` of the target's last position), else end.
   2. `CanFight(target)`: in range already, or some cell in reach of it is one the unit can stay in and enter
-     (`Mobile.CanStayInCell`, `CanEnterCell`).
+     (`Mobile.CanStayInCell`, `CanEnterCell`). It searches around each of the target's targetable positions
+     (`Target.Positions`), not only its centre: a building is targetable at every cell it covers.
      - If so, and `groupWise`, and the target already has `MaxAttackersPerTarget` attackers: switch to
-       `LeastTakenOfGroup` (nearest enemy near the target with fewer). Then queue the engine's
-       `Attack(self, target, allowMovement: true, forceAttack, color)` and set `Engaged`.
+       `LeastTakenOfGroup` (nearest enemy near the target with fewer). Then, if the unit isn't in reach yet, queue
+       `mobile.MoveToTarget(self, target)` (the engine's `MoveAdjacentTo`, which aims for `Util.AdjacentCells`: next
+       to any cell the target covers, a melee unit's reach on every side), and after it the engine's
+       `Attack(self, target, allowMovement: true, forceAttack, color)`; set `Engaged`.
      - If the child `Attack` ended while the target is still there and could be fought (no way there, say), the
        order is over, as in the engine.
   3. Otherwise (blocked): attack `NearestReachableEnemy` (within `SearchRadius` of the unit, not the target, one it
@@ -166,6 +173,7 @@ with a margin over the current rules' worst run.
 | GroupEngage (combat-test) | 6 units sent with Attack at one of 6 enemies 12 cells away, holding fire | all 6 hit within 135 ticks (113 every run; 153 with the old wait of 80; 459 before any of this) |
 | GroupFocus (combat-test) | 6 units right-clicked onto the middle one of 5 enemies spaced 2 cells apart | none of the 4 others is hit before it dies; then each hits one of them within 50 ticks (33) |
 | MeleeBlocked (combat-test) | every cell around the target held by friendly workers | the unit fights another enemy, leaves the target alone, and returns once a cell is free |
+| Siege (crowd-test) | 20 units right-clicked onto an enemy Demon Den (6x4) 15 cells away | all hit it by tick 450 (340-364; never all by 3000 before the fix) |
 | Brawl (crowd-test) | 30 against 30, sent with Attack | at least 760 damage by tick 150 (842-1256); by tick 1000 no unit idle within 6 cells of an enemy |
 | Jam (crowd-test) | 40 units each way through a 2-cell gap | at least 50 of 80 through by tick 3000 (57-70 with a wait of 40, 35-38 with 8) |
 

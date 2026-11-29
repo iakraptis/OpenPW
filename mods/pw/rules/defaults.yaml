@@ -148,11 +148,11 @@
 	Builder:
 	BerryGatherer:
 	GatherAtRallyPoint:
-	# One body at a time: gathering, carrying a basket of berries, or the plain infantry body.
+	# One body at a time: gathering, repairing, carrying a basket of berries, or the plain infantry body.
 	WithInfantryBody:
 		MinIdleDelay: 60
 		MaxIdleDelay: 220
-		RequiresCondition: !gathering && !carrying
+		RequiresCondition: !gathering && !carrying && !repairing
 	WithInfantryBody@CARRY:
 		MinIdleDelay: 60
 		MaxIdleDelay: 220
@@ -160,11 +160,17 @@
 		StandSequences: stand-carry-b
 		MoveSequence: walk-carry-b
 		DefaultAttackSequence: attack
-		RequiresCondition: carrying && !gathering
+		RequiresCondition: carrying && !gathering && !repairing
 	WithFacingSpriteBody@GATHER:
 		Name: gather
 		Sequence: gather
 		RequiresCondition: gathering
+	# Repairing a building (Builder.RepairCondition, RepairBuildingActivity): the worker's build sequence, which the
+	# original's workers play at a building (they build from inside it, so only repairs show it).
+	WithFacingSpriteBody@REPAIR:
+		Name: repair
+		Sequence: build
+		RequiresCondition: repairing && !gathering
 
 # Living creatures that are not people: dinosaurs. Not crushable.
 ^Beast:
