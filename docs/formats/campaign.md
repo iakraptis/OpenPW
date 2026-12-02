@@ -2,6 +2,9 @@
 
 48 scenarios, 12 per race, named by race letter and number: `P01`…`P12` (Primitive), `E` (Elf), `T` (Tyrano), `D`
 (Demon). `OpenRA.Mods.Pw/AssetInstaller/Campaign.cs` converts them; `mods/pw/scripts/campaign.lua` runs their scripts.
+Each converted mission's text (briefing, objective, ending story, transmissions and their speakers) is in its
+`map.ftl`; its `mission.lua` names the messages by key (`transmission-5`, `speaker-5`): the engine loads Lua scripts
+without UTF-8, so text kept in them would lose every character outside ASCII, and a Fluent file can be translated.
 Evidence: D = decompiled from `Pw.exe` (Ghidra), C = checked against the data.
 
 ## `JW2_06.TRC`: one scenario after another
