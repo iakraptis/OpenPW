@@ -43,6 +43,7 @@ ServerTraits:
 	SkirmishLogic
 	PlayerPinger
 	MasterServerPinger
+	PwPrivateCheatSession
 
 MapGrid:
 	Type: Rectangular
