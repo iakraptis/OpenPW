@@ -156,6 +156,16 @@ table at `0x53471c`; variants 2–3 are the second art set at +200).
   `code & 3` (see [doo.md](doo.md)). Codes 48–51 are the cave.
 - **Berry bush** (kind 1): `Bery<variant><stage>.spz` from `JW2_07` (see [doo.md](doo.md#spz--pnt)). The minimap
   shows bushes in blue; the AI counts the bushes and their amounts around its base (`FUN_0041e3c0`).
+- **Bush stocks:** each bush's lead cell holds its own starting stock (bits 12–27), not a fixed amount per art
+  variant. The 48 scenarios and 17 skirmish maps have 3,261 bushes, holding 219 to 60,000. The 1,774 in the
+  campaign most often hold 5,000 (436), 1,500 (361), 4,000 (217) and 3,500 (149), and 240 hold 50,000 or
+  60,000. P01's bushes at (60,82) and (77,95) are both variant 0 but hold 1,500 and 3,500 (`MAP3` words `005dc100`
+  and `00dac100`); the one at (25,1), variant 3, holds 5,000 (`0138810c`). The skirmish map Dino Legend has 144
+  bushes of 4,000 and two of 3,000. The installer writes each bush's stock as `PwBerryAmount` (`Maps.cs`).
+- **Hover text:** the original shows `Berry 1500` while the cursor rests on either cell of a bush. Found with #63
+  (not re-checked here): the tooltip reads the player's copy of `MAP3` (`0xb96fdc`) at `0x46e98d`, a second cell's
+  lead at `0x46e9bf`, and passes the text at `0x46e9ed`; the copy is refreshed from the live words (`0xc56fdc`) as
+  the player sees them (`0x4679de`).
 
 Objects are drawn with their frame offset from the cell's top-left corner. Berry groves sit next to the start
 positions. `Three Bridge` has no bridge objects: its bridges are sand crossings in the terrain.

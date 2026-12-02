@@ -23,11 +23,13 @@ in docs/game keep the original's ticks.
 ## Resources
 
 - **Berries** are the resource. Every player starts with 400 (`P_PLAYE` 0x144).
-- [Each berry bush starts with its own map stock](../re/berry-counts.md). Hovering over either of its cells
-  shows the remaining stock. The art changes at 1,500, 1,000 and 500 left (C, `FUN_0045bb14`).
+- Each berry bush starts with its own stock, set per bush in the map: 219 to 60,000 in the original maps, most
+  skirmish bushes 4,000 (C, [map.md](../formats/map.md#map3-objects)). Hovering over either of its cells shows what
+  is left. The art changes at 1,500, 1,000 and 500 left (C, `FUN_0045bb14`).
   **Mod change (balance):** an empty bush stays on the map and slowly grows back (1 berry every 60 ticks,
-  `BerryBush.RegrowAmount/RegrowInterval`; it was 1 every 30 until testers found it too fast), instead of being used
-  up for good.
+  `BerryBush.RegrowAmount/RegrowInterval`; it was 1 every 30 until testers found it too fast), up to its own starting
+  stock, instead of being used up for good. The count shows only while the bush is in sight ("Berries: 1500"); the
+  original shows the count from when the player last saw it.
 - **One worker gathers a bush at a time** (C, hand-written assembly in `Pw.exe`): a worker holds the bush for its
   gather animation (a "taken" bit in its `MAP3` word, `0x10000000`, set at `0x45bb89` with a table of holders at
   `0x54cb5c`/`0x54cb60`, freed at `0x45bc0b` when the animation ends, or at `0x45bc58` when it stops gathering).
