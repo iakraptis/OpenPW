@@ -23,6 +23,10 @@ in docs/game keep the original's ticks.
 ## Resources
 
 - **Berries** are the resource. Every player starts with 400 (`P_PLAYE` 0x144).
+- **Cheat:** typing `eat berry berry.` in the in-game message box, with the period, gives the player 10,000 berries
+  and closes the box; with anything else (`eat berry berry!`) it is an ordinary message. Single player only (seen in
+  the original's P01). In the mod (`PwReleaseCheats`): games with one human player on a local server, campaign and
+  skirmish, not hosted multiplayer; it works without the engine's debug mode.
 - Each berry bush starts with its own stock, set per bush in the map: 219 to 60,000 in the original maps, most
   skirmish bushes 4,000 (C, [map.md](../formats/map.md#map3-objects)). Hovering over either of its cells shows what
   is left. The art changes at 1,500, 1,000 and 500 left (C, `FUN_0045bb14`).
