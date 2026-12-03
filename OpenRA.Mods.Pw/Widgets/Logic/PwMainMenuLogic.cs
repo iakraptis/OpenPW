@@ -14,6 +14,7 @@ using System.IO;
 using System.Linq;
 using OpenRA.Graphics;
 using OpenRA.Mods.Common.Widgets;
+using OpenRA.Network;
 using OpenRA.Primitives;
 using OpenRA.Widgets;
 
@@ -113,7 +114,7 @@ namespace OpenRA.Mods.Pw.Widgets.Logic
 			// Mod change: the Single Player menu's Missions (the engine's mission browser) gives way to Campaign, which
 			// opens the tribe selection as the original's (Select.mnt): a tribe's picture while its button is hovered, and
 			// a tribe chosen shows its missions over its picture: the first, and each after one won (PwCampaignProgress,
-			// kept between games). The mission browser configures the selected mission before PwBriefing plays.
+			// kept between games). A mission starts with its briefing (PwBriefing).
 			var singleplayer = menus.Get("SINGLEPLAYER_MENU");
 			var singleplayerShown = singleplayer.IsVisible;
 			singleplayer.IsVisible = () => singleplayerShown() && !tribeOpen;
@@ -178,11 +179,7 @@ namespace OpenRA.Mods.Pw.Widgets.Logic
 				button.GetTooltipText = () => button.IsDisabled()
 					? FluentProvider.GetMessage("tooltip-campaign-mission-locked", "previous", number - 1)
 					: Map()?.Title;
-				button.OnClick = () =>
-				{
-					if (Map() is { } map && !button.IsDisabled())
-						OpenMissionOptions(map);
-				};
+				button.OnClick = () => StartMission(PwCampaignProgress.Folder(race, number));
 			}
 
 			// Mod change: Exit stays on the submenus too (Single Player, Extras, Map Editor), not only on the main
@@ -203,30 +200,14 @@ namespace OpenRA.Mods.Pw.Widgets.Logic
 			Game.ModData.MapCache.FirstOrDefault(m => m.Status == MapStatus.Available && m.Path != null
 				&& string.Equals(Path.GetFileName(m.Path.TrimEnd('/', '\\')), folder, StringComparison.OrdinalIgnoreCase));
 
-		// As the mission browser starts one: a local server with the map, the player ready.
-		static void OpenMissionOptions(MapPreview map)
+		// As the mission browser starts one: a local server with the map, the player ready. No settings screen: a
+		// campaign mission is played as designed (its berry bushes keep their stocks; rules/campaign.yaml), straight
+		// after its briefing.
+		static void StartMission(string folder)
 		{
-			var browser = Game.OpenWindow("MISSIONBROWSER_PANEL", new WidgetArgs
-			{
-				{ "initialMap", map.Uid },
-				{ "onExit", () => { } },
-				{ "onStart", () => { } },
-			});
-
-			// The campaign picker already checked progression. Keep only the selected mission in this browser.
-			var list = browser.Get<ScrollPanelWidget>("MISSION_LIST");
-			foreach (var row in list.Children.OfType<ScrollItemWidget>().ToArray())
-			{
-				if (!row.IsSelected())
-					list.RemoveChild(row);
-				else
-				{
-					row.OnClick = () => { };
-					row.OnDoubleClick = null;
-				}
-			}
-
-			list.ScrollToTop();
+			var map = CampaignMap(folder);
+			if (map != null)
+				Game.CreateAndStartLocalServer(map.Uid, [Order.Command($"state {Session.ClientState.Ready}")]);
 		}
 
 		void Layout()
