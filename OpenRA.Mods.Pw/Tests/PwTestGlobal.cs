@@ -222,6 +222,10 @@ namespace OpenRA.Mods.Pw.Tests
 		[Desc("Drop the meat a unit carries, as its meat icon in the selection panel does (the real order).")]
 		public void DropMeat(Actor actor) => Resolve(actor, new Order(PwMeatEater.DropOrderID, actor, false));
 
+		[Desc("Submit a line of the in-game chat as Enter in the chat box does, for the original's cheats (PwReleaseCheats):",
+			"true when it was taken as a cheat (its order then follows, as any order).")]
+		public bool SubmitChat(string text) => PwReleaseCheats.TrySubmit(Context.World, text);
+
 		[Desc("Makes the units meet and share their meat, as the Share meat button does (the first takes the order).")]
 		public void ShareMeat(Actor[] units) => Resolve(units[0], PwMeatEater.Share(units));
 
