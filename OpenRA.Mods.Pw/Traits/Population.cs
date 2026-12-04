@@ -165,6 +165,7 @@ namespace OpenRA.Mods.Pw.Traits
 			{
 				announceTraining = false;
 				PwEventAnnouncements.TrainingCompleted(other);
+				PwCompletionIndicators.NotifyCompleted(other, other.Info, PwCompletionIndicators.Kind.Training);
 			}
 		}
 	}

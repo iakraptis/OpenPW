@@ -23,3 +23,17 @@ The `event-announcements-test` map checks what reaches the sound backend alongsi
 start, a blocked exit and same-tick spawns, research applied through and outside a queue, local and remote construction,
 damage filters, and cooldown expiry. The test compares played PCM to the locally converted WAVs and checks that
 the cues are head-relative.
+
+## Completion cues
+
+When the local player's construction, research or training finishes, `PwCompletionIndicators` (on the player) adds a
+pulse on the minimap at the building or the new unit, a square that shrinks from 12 px and starts again every 8
+original ticks, for 81 original ticks: green for construction, blue for research, gold for training
+(`ExposureRadarWidget` draws it). Construction and research also add a notification line, "Construction complete:
+House" or "Research complete: …", through the engine's notification lines like the mod's other notices.
+
+The original marks these events too: the research branch at `0x4570fe` and the training branch at `0x457330` each
+call `0x40dd20` with the place, type 1 and 2 (D), the events the Space key jumps to; research also builds a message
+with the upgrade's name. **Mod change:** the pulse's colours and shape are OpenPW's. Its lifetime comes from a capture
+of a House's completion, which cleared the marker 81 ticks after the House finished; research and training use the
+same.

@@ -18,7 +18,7 @@ using OpenRA.Widgets;
 
 namespace OpenRA.Mods.Pw.Widgets
 {
-	// Draws exposure dots and completion cues over the sibling radar using its map rectangle and scale.
+	// Draws exposure dots and completion pulses (PwCompletionIndicators) over the sibling radar using its map rectangle and scale.
 	public class ExposureRadarWidget : Widget
 	{
 		static readonly FieldInfo RadarMapRect = typeof(RadarWidget).GetField("mapRect", BindingFlags.NonPublic | BindingFlags.Instance);
@@ -102,29 +102,6 @@ namespace OpenRA.Mods.Pw.Widgets
 					var corner = new Vector3(radius, radius, 0);
 					r.DrawRect(center - corner, center + corner, pixel, cue.PulseColor);
 				}
-			}
-
-			if (bar == null)
-				return;
-
-			var font = Game.Renderer.Fonts["Bold"];
-			var bounds = bar.RenderBounds;
-			float bottom = bar.Top - 4;
-			for (var i = indicator.Cues.Count - 1; i >= 0; i--)
-			{
-				var cue = indicator.Cues[i];
-				if (!PwCompletionIndicators.NoticeVisibleAt(world.WorldTick - cue.StartTick))
-					break;
-
-				var text = cue.NoticeText();
-				var size = font.Measure(text);
-				var top = bottom - size.Y;
-				if (top < bounds.Top)
-					break;
-
-				var left = bounds.X + (bounds.Width - size.X) / 2f;
-				font.DrawTextWithContrast(text, new Vector2(left, top), Color.White, Color.Black, 2);
-				bottom = top - 2;
 			}
 		}
 

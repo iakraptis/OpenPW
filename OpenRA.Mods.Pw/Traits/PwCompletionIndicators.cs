@@ -18,7 +18,9 @@ using OpenRA.Traits;
 namespace OpenRA.Mods.Pw.Traits
 {
 	[TraitLocation(SystemActors.Player)]
-	[Desc("Shows local construction and research completion cues.")]
+	[Desc("The local player's completion cues: a pulse on the minimap where construction, research or training finished",
+		"(ExposureRadarWidget draws it), and a line of text for construction and research. The original marks these events",
+		"(Pw.exe 0x40dd20: type 1 research, 2 a trained unit) and names the upgrade in a message.")]
 	public sealed class PwCompletionIndicatorsInfo : TraitInfo<PwCompletionIndicators> { }
 
 	public sealed class PwCompletionIndicators : ITick
@@ -29,24 +31,21 @@ namespace OpenRA.Mods.Pw.Traits
 		[FluentReference("name")]
 		const string ResearchNotice = "notification-research-completed";
 
-		// Construction cleared at reference tick 552 (pulse) and 543 (notice), after completion at 471.
-		// The research endpoints were beyond the capture; reuse construction lifetimes as playable defaults.
+		// A construction capture of the original cleared the pulse 81 original ticks after completion; research and
+		// training use the same.
 		const int PulseLifetime = 81 * PwTime.TicksPerOriginal;
-		const int NoticeLifetime = 72 * PwTime.TicksPerOriginal;
 		const int PulseFrames = 8;
 
-		internal enum Kind { Construction, Research }
+		internal enum Kind { Construction, Research, Training }
 
-		internal readonly record struct Cue(WPos Position, int StartTick, Kind Type, ActorInfo Completed)
+		internal readonly record struct Cue(WPos Position, int StartTick, Kind Type)
 		{
-			internal Color PulseColor => Type == Kind.Construction ? Color.FromArgb(98, 232, 138) : Color.FromArgb(92, 176, 255);
-
-			internal string NoticeText()
+			internal Color PulseColor => Type switch
 			{
-				var tooltip = Completed.TraitInfos<TooltipInfo>().FirstOrDefault();
-				var name = tooltip != null ? FluentProvider.GetMessage(tooltip.Name) : Completed.Name;
-				return FluentProvider.GetMessage(Type == Kind.Construction ? ConstructionNotice : ResearchNotice, "name", name);
-			}
+				Kind.Construction => Color.FromArgb(98, 232, 138),
+				Kind.Research => Color.FromArgb(92, 176, 255),
+				_ => Color.FromArgb(255, 215, 0),
+			};
 		}
 
 		readonly List<Cue> cues = [];
@@ -61,13 +60,19 @@ namespace OpenRA.Mods.Pw.Traits
 			if (!CanShow(world.LocalPlayer, owner))
 				return;
 
-			owner.PlayerActor.TraitOrDefault<PwCompletionIndicators>()?.cues.Add(new Cue(source.CenterPosition, world.WorldTick, type, completed));
+			owner.PlayerActor.TraitOrDefault<PwCompletionIndicators>()?.cues.Add(new Cue(source.CenterPosition, world.WorldTick, type));
+
+			// The text goes with the mod's other notices (population limit, exposure): the engine's notification lines.
+			if (type == Kind.Training)
+				return;
+
+			var tooltip = completed.TraitInfos<TooltipInfo>().FirstOrDefault();
+			var name = tooltip != null ? FluentProvider.GetMessage(tooltip.Name) : completed.Name;
+			TextNotificationsManager.AddFeedbackLine(type == Kind.Construction ? ConstructionNotice : ResearchNotice, "name", name);
 		}
 
 		internal static int RadiusAt(int age) =>
 			age >= 0 && age < PulseLifetime ? 12 - age / PwTime.TicksPerOriginal % PulseFrames : 0;
-
-		internal static bool NoticeVisibleAt(int age) => age >= 0 && age < NoticeLifetime;
 
 		void ITick.Tick(Actor self) => cues.RemoveAll(c => self.World.WorldTick - c.StartTick >= PulseLifetime);
 	}

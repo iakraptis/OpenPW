@@ -3,10 +3,22 @@
 -- 2. A second House destroyed before completion is removed and supplies no population.
 -- 3. Queued Sanctuary research registers once, at completion, and then leaves the queue.
 -- 4. A scripted grant while research is queued is retained when the queue drains.
+-- 5. The cues: the completed House adds a construction pulse on the minimap and a "Construction complete" line, the
+--    research a research pulse and a "Research complete" line, a trained BuildMan a training pulse and no line; a pulse
+--    is gone after its lifetime (81 original ticks).
 
 local House = "primitive-house"
 local Upgrade = "primitive-upgrade-gathering-amount-1"
 local GrantedUpgrade = "primitive-upgrade-stonetower-detection-1"
+local Worker = "primitive-buildman"
+
+local HasCue = function(player, kind)
+    return string.find("," .. PwTest.CompletionCues(player) .. ",", "," .. kind .. ",", 1, true) ~= nil
+end
+
+local HasLine = function(text)
+    return string.find(PwTest.NotificationLines(), text, 1, true) ~= nil
+end
 
 local FindHouse = function(player, cell)
     for _, house in ipairs(player.GetActorsByType(House)) do
@@ -32,7 +44,8 @@ WorldLoaded = function()
     local buildTime = PwTest.Rule(House, "UnderConstruction", "Duration") / PwTime.Ticks(1)
     local researchTime = PwTest.Rule(Upgrade, "Buildable", "BuildDuration") / PwTime.Ticks(1)
     local grantTime = PwTest.Rule(GrantedUpgrade, "Buildable", "BuildDuration") / PwTime.Ticks(1)
-    FinishWhenDone("COMPLETION CUES", researchTime + grantTime + 500)
+    local trainTime = PwTest.Rule(Worker, "Buildable", "BuildDuration") / PwTime.Ticks(1)
+    FinishWhenDone("COMPLETION CUES", researchTime + grantTime + trainTime + 700)
 
     Later(5, function()
         Check(PwTest.Finished(Sanctuary), "the preplaced Sanctuary starts complete")
@@ -40,6 +53,9 @@ WorldLoaded = function()
             WaitFor("the House completes", buildTime + 200, function() return PwTest.Finished(house) end,
                 function(ok)
                     if not ok then return end
+                    Check(HasCue(player, "Construction"), "the completed House adds a construction pulse (" .. PwTest.CompletionCues(player) .. ")")
+                    Check(HasLine("Construction complete: "), "the completed House adds a Construction complete line")
+                    Later(90, function() Check(not HasCue(player, "Construction"), "the construction pulse is gone after its lifetime") end)
                     Later(2, function()
                         Check(Builder.IsInWorld, "the completed House releases its worker")
                         local sanctuaryLimit = PwTest.Rule("primitive-sanctuary", "ProvidesPopulation", "Amount")
@@ -64,6 +80,8 @@ WorldLoaded = function()
             function(ok)
                 if not ok then return end
                 Check(PwTest.QueueLength(Sanctuary) == 0, "completed research leaves the queue")
+                Check(HasCue(player, "Research"), "completed research adds a research pulse (" .. PwTest.CompletionCues(player) .. ")")
+                Check(HasLine("Research complete: "), "completed research adds a Research complete line")
                 PwTest.Train(Sanctuary, Upgrade)
                 Check(PwTest.QueueLength(Sanctuary) == 0, "a completed upgrade level cannot be requeued")
                 PwTest.Train(Sanctuary, GrantedUpgrade)
@@ -71,7 +89,16 @@ WorldLoaded = function()
                 PwTest.CompleteUpgrade(player, GrantedUpgrade)
                 WaitFor("the granted upgrade clears the queue", grantTime + 100,
                     function() return PwTest.QueueLength(Sanctuary) == 0 end,
-                    function() Check(PwTest.Researched(player, GrantedUpgrade), "the scripted grant is retained") end)
+                    function()
+                        Check(PwTest.Researched(player, GrantedUpgrade), "the scripted grant is retained")
+                        local lines = PwTest.NotificationLines()
+                        PwTest.Train(Sanctuary, Worker)
+                        WaitFor("a trained BuildMan adds a training pulse", trainTime + 200,
+                            function() return HasCue(player, "Training") end,
+                            function(trained)
+                                if trained then Check(PwTest.NotificationLines() == lines, "training adds no text line") end
+                            end)
+                    end)
             end)
     end)
 end
