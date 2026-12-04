@@ -180,6 +180,13 @@ counts at `0x2424`. The game picks one at random from the group (`FUN_0046950d`)
 
 Buildings have no sounds of their own and play global sounds (see `0x2448`–`0x2458`).
 
+Some units have group 2 clips that are never played, because their `0x249c` list starts with −1: Knight, Knight
+(Spear of Justice), Soldier (Fire Arrow), Soldier (Venom Arrow), Velocis (4 clips; its step 7 comes after the −1),
+TwinRhamphos and both RiseZombies (C, the data). The Knight's is a recording of its own, not a copy of any of its other
+nine sounds (compared as 16-bit audio: best match 0.17 of 1); the Spear of Justice Knight's is the same recording at
+about 40% of the volume. The Velocis's four are separate recordings too (best match 0.17). **Mod change:** OpenPW
+plays them, as every unit's attack voice (`PwAttackVoice`).
+
 ## Confirmed by
 
 - Ghidra: `FUN_004030e0` (record, palette, 14 frame groups with the size at `+0x18`, 9 sound groups).
