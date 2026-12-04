@@ -28,6 +28,7 @@ player:
 	DamageNotifier:
 		ValidTargets: Structure
 		Notification: BaseAttack
+	PwMinimapAttackIndicator:
 	ConquestVictoryConditions:
 
 editorplayer:
