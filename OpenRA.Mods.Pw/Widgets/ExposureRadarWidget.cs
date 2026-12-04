@@ -18,7 +18,7 @@ using OpenRA.Widgets;
 
 namespace OpenRA.Mods.Pw.Widgets
 {
-	// Draws exposure dots and completion pulses (PwCompletionIndicators) over the sibling radar using its map rectangle and scale.
+	// Draws exposure dots, completion pulses (PwCompletionIndicators) and attack markers (PwAttackAnnouncement) over the sibling radar using its map rectangle and scale.
 	public class ExposureRadarWidget : Widget
 	{
 		static readonly FieldInfo RadarMapRect = typeof(RadarWidget).GetField("mapRect", BindingFlags.NonPublic | BindingFlags.Instance);
@@ -57,6 +57,7 @@ namespace OpenRA.Mods.Pw.Widgets
 				DrawExposure(mapRect, scale);
 
 			DrawCompletionIndicators(mapRect, scale);
+			DrawAttackMarkers(mapRect, scale);
 		}
 
 		void DrawExposure(Rectangle mapRect, float scale)
@@ -74,7 +75,7 @@ namespace OpenRA.Mods.Pw.Widgets
 		}
 
 		// Match RadarWidget's rectangular map projection so the pulse is centered on the event cell.
-		internal static int2 ProjectCompletionCell(MPos cell, Rectangle bounds, Rectangle mapRect, float scale) =>
+		internal static int2 ProjectCell(MPos cell, Rectangle bounds, Rectangle mapRect, float scale) =>
 			new(mapRect.X + (int)(scale * (cell.U - bounds.Left)), mapRect.Y + (int)(scale * (cell.V - bounds.Top)));
 
 		void DrawCompletionIndicators(Rectangle mapRect, float mapScale)
@@ -98,9 +99,38 @@ namespace OpenRA.Mods.Pw.Widgets
 						continue;
 
 					var cell = world.Map.CellContaining(cue.Position).ToMPos(world.Map);
-					var center = ProjectCompletionCell(cell, world.Map.Bounds, mapRect, mapScale).ToVector3();
+					var center = ProjectCell(cell, world.Map.Bounds, mapRect, mapScale).ToVector3();
 					var corner = new Vector3(radius, radius, 0);
 					r.DrawRect(center - corner, center + corner, pixel, cue.PulseColor);
+				}
+			}
+		}
+
+		void DrawAttackMarkers(Rectangle mapRect, float mapScale)
+		{
+			var viewer = world.RenderPlayer;
+			if (!PwCompletionIndicators.CanShow(world.LocalPlayer, viewer) || !radar.IsVisible() || RadarOpen?.GetValue(radar) is not true)
+				return;
+
+			var alert = viewer.PlayerActor.TraitOrDefault<PwAttackAnnouncement>();
+			if (alert == null)
+				return;
+
+			var r = Game.Renderer.RgbaColorRenderer;
+			var pixel = bar?.Scale ?? 1f;
+			foreach (var marker in alert.Markers)
+			{
+				var frame = PwAttackAnnouncement.FrameAt(world.WorldTick - marker.StartTick);
+				if (frame < 0)
+					continue;
+
+				var cell = world.Map.CellContaining(marker.Position).ToMPos(world.Map);
+				var center = ProjectCell(cell, world.Map.Bounds, mapRect, mapScale).ToVector3();
+				for (var ring = 0; ring < PwAttackAnnouncement.RingCount(frame); ring++)
+				{
+					var radius = PwAttackAnnouncement.Radius(frame, ring) * pixel;
+					var corner = new Vector3(radius, radius, 0);
+					r.DrawRect(center - corner, center + corner, pixel, PwAttackAnnouncement.RingColor(ring));
 				}
 			}
 		}

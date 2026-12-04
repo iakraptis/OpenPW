@@ -199,6 +199,13 @@ namespace OpenRA.Mods.Pw.Tests
 		public string CompletionCues(Player player) =>
 			string.Join(",", player.PlayerActor.TraitOrDefault<PwCompletionIndicators>()?.Cues.Select(c => c.Type.ToString()) ?? []);
 
+		[Desc("How many attack markers (PwAttackAnnouncement) show on the player's minimap now.")]
+		public int AttackMarkers(Player player)
+		{
+			var alert = player.PlayerActor.TraitOrDefault<PwAttackAnnouncement>();
+			return alert?.Markers.Count(m => PwAttackAnnouncement.FrameAt(player.World.WorldTick - m.StartTick) >= 0) ?? 0;
+		}
+
 		[Desc("The text of every notification line so far (chat, notices), oldest first, separated by |.")]
 		public string NotificationLines() => string.Join("|", TextNotificationsManager.Notifications.Select(n => n.Text));
 
