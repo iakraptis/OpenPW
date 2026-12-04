@@ -16,7 +16,7 @@ Known record fields:
 | Offset | Content |
 |---|---|
 | 0x148 | Own index: the number units use for their weapon ([chr.md](chr.md) 0x1a0; 37 = `Stone`) |
-| 0x14c | 1 = fires a projectile, 0 = instant hit (melee) |
+| 0x14c | 1 selects weapon-effect dispatch, usually a projectile. 0 selects a direct hit. See the Devil's weapon below. |
 | 0x150 | Draw style: picks the effect's draw routine (C, `FUN_0047a8e0`); 2 for most, 0 for the fire and poison arrows and the trap |
 | 0x154 | Target mask, one bit per target movement class (`.chr` 0x17c; C, `0x457c6d`): 1 ground, 2 buildings, 4 hovering units, 8 air. Melee and the egg thrower have 23 (no air), arrows 31, `PhonixFire` 8 (air only), the Trap 1 (ground units only), the Bubble 29 (no buildings) |
 | 0x190 | Projectile behavior mode: 2 tracks the target (`FUN_0047aee5`, `FUN_0047acd6`); 4 advances in 2-pixel coordinate increments (both coordinates change on diagonal steps), tests each point against eligible actors' axis-aligned collision rectangles from their `.chr` fields 0x360–0x36c, keeps a 16-entry hit list, and continues along the path (`FUN_0047afc0`, `0x4772f1`, `0x477377`, vector at `0x66b05c`); 0 has neither behavior and flies to its fixed impact point (`FUN_0047acd6`), where any splash is applied. Confirmed in code (C). A zero here does not mean there is no projectile: see 0x14c |
@@ -39,6 +39,10 @@ an object at its position (flag 0x400 set) that plays the flight frames once, tw
 to twice that), then goes away (C). The shot moves and hits as mode 4, so the attack is a line of flames that sweeps
 forward and burns what stands in its path; the flames left behind do no damage. Its record also holds 18-pixel
 steps for the eight directions at 0x198–0x1d4 (D).
+
+The Devil's weapon (record 34) has `0x14c = 1`, yet hits at once: its handler at `0x477a70` makes the effect at the
+target and sets the impact flag `0x80` at `0x477aad` (C). In the original's Demon mission 1, its effects started in
+the impact state.
 
 Melee hits (`Velocis hit`, `Chief hit`) have sounds but no frames. `R-zombie` and `R-skeleton` are records only.
 
