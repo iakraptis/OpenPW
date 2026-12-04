@@ -31,9 +31,9 @@ namespace OpenRA.Mods.Pw.Traits
 		[FluentReference("name")]
 		const string ResearchNotice = "notification-research-completed";
 
-		// A construction capture of the original cleared the pulse 81 original ticks after completion; research and
-		// training use the same.
-		const int PulseLifetime = 81 * PwTime.TicksPerOriginal;
+		// Three pulses of 8 original ticks from 6 px: 24 ticks (Mod change: a construction capture of the original cleared
+		// its 12 px pulse 81 ticks after completion; shortened, as the attack markers). Research and training use the same.
+		const int PulseLifetime = 24 * PwTime.TicksPerOriginal;
 		const int PulseFrames = 8;
 
 		internal enum Kind { Construction, Research, Training }
@@ -71,8 +71,8 @@ namespace OpenRA.Mods.Pw.Traits
 			TextNotificationsManager.AddFeedbackLine(type == Kind.Construction ? ConstructionNotice : ResearchNotice, "name", name);
 		}
 
-		internal static int RadiusAt(int age) =>
-			age >= 0 && age < PulseLifetime ? 12 - age / PwTime.TicksPerOriginal % PulseFrames : 0;
+		internal static float RadiusAt(int age) =>
+			age >= 0 && age < PulseLifetime ? (12 - age / PwTime.TicksPerOriginal % PulseFrames) / 2f : 0;
 
 		void ITick.Tick(Actor self) => cues.RemoveAll(c => self.World.WorldTick - c.StartTick >= PulseLifetime);
 	}

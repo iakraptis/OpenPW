@@ -9,8 +9,11 @@
  */
 #endregion
 
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Mods.Common.Traits;
+using OpenRA.Primitives;
 using OpenRA.Traits;
 
 namespace OpenRA.Mods.Pw.Traits
@@ -65,7 +68,10 @@ namespace OpenRA.Mods.Pw.Traits
 	}
 
 	[TraitLocation(SystemActors.Player)]
-	[Desc("Plays the local player's faction warning when a unit or building is attacked.")]
+	[Desc("The local player's attack alert: when one of its units or buildings is hit by another player's actor, the",
+		"faction's spoken warning and a marker on the minimap (rings at the place, ExposureRadarWidget draws them). As in",
+		"the original, the two are one event: one ten-second wait shared by every unit and building, and the warning plays",
+		"whenever a marker is admitted.")]
 	public sealed class PwAttackAnnouncementInfo : TraitInfo
 	{
 		public override object Create(ActorInitializer init) => new PwAttackAnnouncement();
@@ -73,8 +79,23 @@ namespace OpenRA.Mods.Pw.Traits
 
 	public sealed class PwAttackAnnouncement : INotifyDamage
 	{
+		internal readonly record struct Marker(WPos Position, int StartTick);
+
 		const int CooldownMs = 10000;
+
+		// The marker: rings shrinking from 6 px over 8 frames of one original tick each, three times: 24 original ticks (Mod
+		// change: the original's start at 12 px and repeat for 80 ticks, which crowded the minimap). No new marker within
+		// 15 cells of one still showing (the warning still plays), and at most 16 at once.
+		const int Frames = 8;
+		const int Capacity = 16;
+		static readonly int Lifetime = PwTime.Ticks(24);
+		static readonly int NearbyDistance = WDist.FromCells(15).Length;
+		static readonly Color[] RingColors = [Color.FromArgb(156, 4, 0), Color.Red, Color.FromArgb(255, 97, 8)];
+
+		readonly List<Marker> markers = [];
 		long nextAlertTime;
+
+		internal IReadOnlyList<Marker> Markers => markers;
 
 		void INotifyDamage.Damaged(Actor self, AttackInfo e)
 		{
@@ -90,11 +111,30 @@ namespace OpenRA.Mods.Pw.Traits
 				return;
 
 			var now = Game.RunTime;
-			if (now < nextAlertTime || !world.Map.Contains(world.Map.CellContaining(self.CenterPosition)))
+			var position = self.CenterPosition;
+			if (now < nextAlertTime || !world.Map.Contains(world.Map.CellContaining(position)))
 				return;
 
 			nextAlertTime = now + CooldownMs;
 			Game.Sound.PlayNotification(world.Map.Rules, owner, "Speech", "BaseAttack", owner.Faction.InternalName);
+			AddMarker(world.WorldTick, position);
 		}
+
+		void AddMarker(int tick, WPos position)
+		{
+			markers.RemoveAll(m => tick - m.StartTick >= Lifetime);
+			if (markers.Count == Capacity || markers.Exists(m => Math.Max(
+				Math.Abs(m.Position.X - position.X), Math.Abs(m.Position.Y - position.Y)) < NearbyDistance))
+				return;
+
+			markers.Add(new Marker(position, tick));
+		}
+
+		// The marker's frame at this age, or -1 once it is over.
+		internal static int FrameAt(int age) => age < 0 || age >= Lifetime ? -1 : age / PwTime.TicksPerOriginal % Frames;
+
+		internal static int RingCount(int frame) => Math.Min(RingColors.Length, Frames - frame);
+		internal static float Radius(int frame, int ring) => (12 - frame - ring) / 2f;
+		internal static Color RingColor(int ring) => RingColors[ring];
 	}
 }

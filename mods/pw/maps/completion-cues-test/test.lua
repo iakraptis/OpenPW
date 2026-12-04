@@ -5,7 +5,7 @@
 -- 4. A scripted grant while research is queued is retained when the queue drains.
 -- 5. The cues: the completed House adds a construction pulse on the minimap and a "Construction complete" line, the
 --    research a research pulse and a "Research complete" line, a trained BuildMan a training pulse and no line; a pulse
---    is gone after its lifetime (81 original ticks).
+--    is gone after its lifetime (24 original ticks).
 
 local House = "primitive-house"
 local Upgrade = "primitive-upgrade-gathering-amount-1"

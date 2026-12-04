@@ -4,7 +4,8 @@
 -- Research sounds once when the local queue completes. Direct, duplicate and remote research stay quiet.
 -- Construction sounds at completion for the local builder.
 -- Only qualifying damage warns the local player. Unit and building hits share a wall-clock cooldown. A hunter hit by
--- the wild creature it hunts stays quiet; a wild creature hitting a unit that isn't hunting warns.
+-- the wild creature it hunts stays quiet; a wild creature hitting a unit that isn't hunting warns. Each warning puts a
+-- marker on the minimap; damage that doesn't warn puts none.
 
 local workerType = "primitive-buildman"
 local upgrade = "primitive-upgrade-gathering-amount-1"
@@ -132,21 +133,25 @@ local function Attack(localUnit, enemyUnit, house)
         PwTest.Hunt(localUnit, true)
         PwTest.Damage(localUnit, 1, raptor)
         CheckSound(attackCue, 0, "a hunter hit by the wild creature it hunts stays quiet")
+        Check(PwTest.AttackMarkers(me) == 0, "no attack marker before any warning")
         PwTest.Hunt(localUnit, false)
         PwTest.Damage(localUnit, 1, raptor)
         raptor.Destroy()
         CheckSound(attackCue, 1, "a wild creature hitting a unit that isn't hunting plays one head-relative faction warning")
+        Check(PwTest.AttackMarkers(me) == 1, "the warning puts an attack marker on the minimap")
         local warned = PwTest.WallTime
 
         PwTest.Damage(localUnit, 1, enemyUnit)
         CheckSound(attackCue, 1, "an enemy hit on a unit shares the cooldown")
         PwTest.Damage(house, 1, enemyUnit)
         CheckSound(attackCue, 1, "a building hit shares the unit warning's cooldown")
+        Check(PwTest.AttackMarkers(me) == 1, "hits during the cooldown add no marker")
         -- Uncapped simulation can advance many original ticks while the wall clock advances ten seconds.
         WaitFor("the ten-second attack cooldown elapses", 1000000, function() return PwTest.WallTime - warned >= 10000 end, function(ok)
             if not ok then return end
             PwTest.Damage(house, 1, enemyUnit)
             CheckSound(attackCue, 2, "building damage plays a faction warning after the cooldown")
+            Check(PwTest.AttackMarkers(me) == 1, "the new warning's marker shows, the first one's time is over")
         end)
     end)
 end
