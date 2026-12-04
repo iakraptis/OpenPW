@@ -279,6 +279,15 @@ namespace OpenRA.Mods.Pw.Tests
 			return handled;
 		}
 
+		[Desc("The selection panel's visible stat lines after an interface update, separated by |.")]
+		public string SelectionStats()
+		{
+			OpenRA.Widgets.Ui.Tick();
+			return string.Join("|", OpenRA.Widgets.Ui.Root.Get("SELECTION_PANEL").Children
+				.OfType<OpenRA.Mods.Common.Widgets.LabelWithTooltipWidget>()
+				.Where(w => w.Id.StartsWith("LINE_", System.StringComparison.Ordinal) && w.IsVisible()).Select(w => w.GetText()));
+		}
+
 		[Desc("Whether exactly these actors are selected.")]
 		public bool SelectedExactly(Actor[] actors) =>
 			Context.World.Selection.Actors.Count == actors.Length && actors.All(a => Context.World.Selection.Contains(a));
