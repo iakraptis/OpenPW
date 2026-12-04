@@ -195,6 +195,13 @@ namespace OpenRA.Mods.Pw.Tests
 		public bool Researched(Player player, string upgrade) =>
 			player.PlayerActor.TraitOrDefault<PwUpgrades>()?.IsResearched(upgrade) ?? false;
 
+		[Desc("The minimap completion pulses shown now (PwCompletionIndicators), oldest first, comma separated: Construction, Research, Training.")]
+		public string CompletionCues(Player player) =>
+			string.Join(",", player.PlayerActor.TraitOrDefault<PwCompletionIndicators>()?.Cues.Select(c => c.Type.ToString()) ?? []);
+
+		[Desc("The text of every notification line so far (chat, notices), oldest first, separated by |.")]
+		public string NotificationLines() => string.Join("|", TextNotificationsManager.Notifications.Select(n => n.Text));
+
 		[Desc("Complete an upgrade level at once, as if researched.")]
 		public void CompleteUpgrade(Player player, string upgrade) =>
 			player.PlayerActor.Trait<PwUpgrades>().Complete(player.World.Map.Rules.Actors[upgrade]);

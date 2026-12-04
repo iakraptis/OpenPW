@@ -142,6 +142,7 @@ namespace OpenRA.Mods.Pw.Traits
 				{
 					upgrades.Complete(unit);
 					PwEventAnnouncements.ResearchCompleted(Actor.Owner);
+					PwCompletionIndicators.NotifyCompleted(Actor, unit, PwCompletionIndicators.Kind.Research);
 				}
 			}
 			else
@@ -164,6 +165,7 @@ namespace OpenRA.Mods.Pw.Traits
 			{
 				announceTraining = false;
 				PwEventAnnouncements.TrainingCompleted(other);
+				PwCompletionIndicators.NotifyCompleted(other, other.Info, PwCompletionIndicators.Kind.Training);
 			}
 		}
 	}
