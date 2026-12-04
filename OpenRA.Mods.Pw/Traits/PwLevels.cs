@@ -77,6 +77,8 @@ namespace OpenRA.Mods.Pw.Traits
 		public int Level { get; private set; }
 		public int Experience { get; private set; }
 
+		internal void SetMaximumLevel() => Level = info.MaxLevel;
+
 		// Experience per level, less the player's "Reduce Level Up Exp." upgrade.
 		public int ExperiencePerLevel => Math.Max(1, info.XpPerLevel - PwUpgrades.Bonus(self, u => u.LevelCost));
 
