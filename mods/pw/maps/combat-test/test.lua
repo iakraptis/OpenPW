@@ -17,7 +17,7 @@ do
     local function Check(ok, message) return BaseCheck(ok, "Combat: " .. message) end
     local function WaitFor(message, timeout, cond, andThen) return BaseWaitFor("Combat: " .. message, timeout, cond, andThen) end
     local function FinishWhenDone(_, deadline) Deadline = math.max(Deadline, deadline) end
-    local AttackMove, Exposure, FirstHit, RangedStandOff, GroupAttack, GroupEngage, GroupFocus, MeleeAround, Patrolling, MeleeBlocked, MissileModes, Repairing, Voices, WorldLoaded, enemy, me
+    local AttackMove, ControlGroups, Exposure, FirstHit, RangedStandOff, GroupAttack, GroupEngage, GroupFocus, MeleeAround, Patrolling, MeleeBlocked, MissileModes, Repairing, Voices, WorldLoaded, enemy, me
     -- Combat. Damage is the original rule: attack minus the target's armour, at least 1 (docs/game/rules.md).
     -- 1. A melee hit (Powerman, attack 25) takes 25 from a Buildman (armour 0).
     -- 2. An arrow (Soldier, attack 20) takes 17 from a Powerman (armour 3).
@@ -39,6 +39,8 @@ do
     --    one of them within 50 ticks (automatic targeting).
     -- 12. A ranged unit sent at an enemy building out of its reach shoots from range: a Soldier 12 cells from a House
     --    first hits it from more than 3 cells away (a melee unit walks next to it).
+    -- 13. Control groups, with the keys: Ctrl+1 makes a group of the selected Powerman, Ctrl+2 of two others; 1 and 2
+    --    then select each group again, whatever is selected before.
     WorldLoaded = function()
         me = Player.GetPlayer("Combat")
         enemy = Player.GetPlayer("Creeps")
@@ -57,6 +59,7 @@ do
         Later(5, Patrolling)
         Later(5, Voices)
         Later(5, RangedStandOff)
+        Later(5, ControlGroups)
         Exposure()
         Later(200, Repairing)
         FinishWhenDone("COMBAT", 2500)
@@ -70,6 +73,25 @@ do
         soldier.AttackMove(At(30, 44))
         WaitFor("an attack-moving Soldier attacks the enemy House on its way", 600, function()
             return house.IsDead or house.Health < house.MaxHealth
+        end)
+    end
+
+    -- Groups hold only the local player's units (the map's playable Multi0).
+    ControlGroups = function()
+        local player = Player.GetPlayer("Multi0")
+        local one = Actor.Create("primitive-powerman", true, { Owner = player, Location = At(36, 22) })
+        local two = Actor.Create("primitive-powerman", true, { Owner = player, Location = At(38, 22) })
+        local three = Actor.Create("primitive-powerman", true, { Owner = player, Location = At(40, 22) })
+        Later(1, function()
+            PwTest.Select(one)
+            Check(PwTest.PressHotkey("ControlGroupCreate01"), "Ctrl+1 is handled")
+            PwTest.SelectAll({ two, three })
+            Check(PwTest.PressHotkey("ControlGroupCreate02"), "Ctrl+2 is handled")
+            PwTest.Select(three)
+            PwTest.PressHotkey("ControlGroupSelect01")
+            Check(PwTest.SelectedExactly({ one }), "1 selects the first group")
+            PwTest.PressHotkey("ControlGroupSelect02")
+            Check(PwTest.SelectedExactly({ two, three }), "2 selects the second group")
         end)
     end
 
