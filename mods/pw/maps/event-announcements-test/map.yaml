@@ -26,12 +26,13 @@ Players:
 		Name: Creeps
 		NonCombatant: True
 		Faction: Random
+		Enemies: Multi0
 	PlayerReference@Multi0:
 		Name: Multi0
 		Playable: True
 		LockFaction: True
 		Faction: primitive
-		Enemies: Enemy
+		Enemies: Creeps, Enemy
 	PlayerReference@Enemy:
 		Name: Enemy
 		LockFaction: True
