@@ -502,7 +502,7 @@ namespace OpenRA.Mods.Pw.Widgets.Logic
 				? FluentProvider.GetMessage($"spell-{info.Name}-desc")
 				: (spell.Info.Prerequisites.Length > 0 && (caster.TraitOrDefault<PwLevels>()?.Level ?? 0) >= info.MinLevel)
 				? FluentProvider.GetMessage($"spell-{info.Name}-locked")
-				: FluentProvider.GetMessage("label-spell-locked", "level", info.MinLevel);
+				: FluentProvider.GetMessage("label-spell-locked", "level", PwLevels.Shown(info.MinLevel));
 			slot.Get<SpriteWidget>("ICON").GetSprite = () => icon;
 			slot.Get<LabelWidget>("PROGRESS").GetText = () => cost > 0 ? $"{cost}" : "";
 			slot.IsDisabled = () => !spell.IsReady(caster);

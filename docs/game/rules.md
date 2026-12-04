@@ -187,11 +187,14 @@ Units use population (`.chr` 0x184), and Houses, Nests and the main building pro
 
 ## Levels
 
-Units with flag bit 1 (0x1f4 & 2) gain levels 0–9 (C, `FUN_00458b2c`).
+Units with flag bit 1 (0x1f4 & 2) gain levels 0–9 (C, `FUN_00458b2c`). Players see them as 1–10, as the original's
+help file counts them (`Levelup.htm`), and so does OpenPW's selection panel and spell tooltips; these docs use the
+data's 0–9 unless they say otherwise.
 
 - Experience comes from kills only: the killing blow (`FUN_00457d4b`, when HP reaches 0) calls `FUN_00458adc`,
   which gives the killer the victim's population (`.chr` 0x184), unless the victim is allied or a building (move
-  class 1). Machines and wild creatures count like any unit. The remainder carries over to the next level.
+  class 1). Machines and wild creatures count like any unit. The remainder carries over to the next level. OpenPW
+  keeps no experience at the top level: what is left over from the last level-up goes too.
 
 - A level costs `xp_per_level − reduction` experience. The reduction comes from the "Reduce Level Up Exp."
   upgrade, 2 per level, kept per player at `0x54de20`.

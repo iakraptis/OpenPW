@@ -657,8 +657,17 @@ do
         local maxLevel = PwTest.Rule("primitive-buildman", "PwLevels", "MaxLevel")
         PwTest.GiveExperience(man, 2 * xp + 5)
         Check(PwTest.Level(man) == 2 and PwTest.Experience(man) == 5, (2 * xp + 5) .. " experience makes a Buildman level 2 with 5 over")
-        PwTest.GiveExperience(man, xp * maxLevel * 10)
-        Check(PwTest.Level(man) == maxLevel, "levels stop at " .. maxLevel)
+        -- Players see levels counted from 1, as the original's help file does (the data counts from 0). The panel shows
+        -- the Buildman once it is in the world, the next tick.
+        Later(1, function()
+            PwTest.Select(man)
+            local stats = PwTest.SelectionStats()
+            Check(string.find(stats, "Level 3 (", 1, true) ~= nil, "the selection panel shows data level 2 as Level 3 (" .. stats .. ")")
+            PwTest.GiveExperience(man, xp * maxLevel * 10)
+            Check(PwTest.Level(man) == maxLevel and PwTest.Experience(man) == 0, "levels stop at " .. maxLevel .. ", with no experience left over")
+            stats = PwTest.SelectionStats()
+            Check(string.find(stats, "Level " .. (maxLevel + 1) .. " (", 1, true) ~= nil, "the top level shows as Level " .. (maxLevel + 1) .. " (" .. stats .. ")")
+        end)
     end
 
     LevelNine = function()
