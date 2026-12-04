@@ -84,6 +84,11 @@ namespace OpenRA.Mods.Pw.Traits
 				e.Attacker == null || e.Attacker == world.WorldActor || e.Attacker.Owner == owner)
 				return;
 
+			// A hunter fighting the wild creature it hunts (prey fights back) is not an attack on the player: no warning, and
+			// the cooldown stays open. A wild creature hitting any other unit or building still warns.
+			if (self.TraitOrDefault<PwHunter>()?.Hunting == true && PwHunter.IsPrey(self, e.Attacker))
+				return;
+
 			var now = Game.RunTime;
 			if (now < nextAlertTime || !world.Map.Contains(world.Map.CellContaining(self.CenterPosition)))
 				return;

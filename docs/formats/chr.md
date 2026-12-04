@@ -175,7 +175,8 @@ counts at `0x2424`. The game picks one at random from the group (`FUN_0046950d`)
 | 3 | Not played (`Wizard` has one) | |
 | 4 | Die | `FUN_00462616` |
 | 5 | Work (gathering, building) | `FUN_004627e1`, on frame `record[0x245c]` |
-| 6, 7 | Not played; most units have one sound in group 7 | |
+| 6 | Not played | |
+| 7 | Unit trained (most units have one sound), local player only | `0x4625cf`, from the training branch at `0x457375`, after the type-2 event at `0x40dd20` |
 | 8 | Construction finished (workers only), local player only | `0x45e436` |
 
 Buildings have no sounds of their own and play global sounds (see `0x2448`–`0x2458`).
