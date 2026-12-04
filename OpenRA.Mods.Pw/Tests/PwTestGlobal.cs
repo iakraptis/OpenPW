@@ -266,6 +266,23 @@ namespace OpenRA.Mods.Pw.Tests
 		[Desc("Turns a unit's hunting on or off, as the Hunt button does.")]
 		public void Hunt(Actor actor, bool on) => Resolve(actor, PwHunter.Toggle(actor, on));
 
+		[Desc("Press and release a hotkey by its name (mod.chrome.yaml Hotkeys, e.g. ControlGroupCreate01), through the"
+			+ " interface as the keyboard would. False if the hotkey is unknown or nothing handled it.")]
+		public bool PressHotkey(string name)
+		{
+			if (!Game.ModData.Hotkeys.Definitions.Any(d => d.Name == name))
+				return false;
+
+			var key = Game.ModData.Hotkeys[name].GetValue();
+			var handled = OpenRA.Widgets.Ui.HandleKeyPress(new KeyInput { Event = KeyInputEvent.Down, Key = key.Key, Modifiers = key.Modifiers, MultiTapCount = 1 });
+			OpenRA.Widgets.Ui.HandleKeyPress(new KeyInput { Event = KeyInputEvent.Up, Key = key.Key, Modifiers = key.Modifiers, MultiTapCount = 1 });
+			return handled;
+		}
+
+		[Desc("Whether exactly these actors are selected.")]
+		public bool SelectedExactly(Actor[] actors) =>
+			Context.World.Selection.Actors.Count == actors.Length && actors.All(a => Context.World.Selection.Contains(a));
+
 		[Desc("Selects these actors (replacing the selection), as a drag box does.")]
 		public void SelectAll(Actor[] actors) => actors[0].World.Selection.Combine(actors[0].World, actors, false, false);
 
