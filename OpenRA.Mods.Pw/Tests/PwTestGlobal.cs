@@ -84,6 +84,19 @@ namespace OpenRA.Mods.Pw.Tests
 		[Desc("Set the berries left in a bush (to test emptying and regrowth quickly).")]
 		public void SetBerries(Actor bush, int amount) => bush.Trait<BerryBush>().SetRemaining(amount);
 
+		[Desc("A lobby option's value and label pairs, in dropdown order, comma separated.")]
+		public string LobbyOptionChoices(string id)
+		{
+			var map = Game.ModData.MapCache[Context.World.Map.Uid];
+			var option = map.PlayerActorInfo.TraitInfos<ILobbyOptions>()
+				.Concat(map.WorldActorInfo.TraitInfos<ILobbyOptions>())
+				.SelectMany(t => t.LobbyOptions(map)).Single(o => o.Id == id && o.IsVisible);
+			return string.Join(",", option.Values.Select(v => $"{v.Key}={v.Value}"));
+		}
+
+		[Desc("The value selected in the lobby for an option.")]
+		public string LobbyOptionValue(string id) => Context.World.LobbyInfo.GlobalSettings.OptionOrDefault(id, "");
+
 		[Desc("Every unit a building's own training queue offers, prerequisites aside, comma separated.")]
 		public string Trainable(Actor producer) =>
 			string.Join(",", producer.TraitsImplementing<ProductionQueue>().SelectMany(q => q.AllItems()).Select(a => a.Name));
