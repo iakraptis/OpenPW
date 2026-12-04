@@ -101,10 +101,11 @@ It doesn't attack itself: it runs the engine's `Attack` as a child, and decides 
      (`Mobile.CanStayInCell`, `CanEnterCell`). It searches around each of the target's targetable positions
      (`Target.Positions`), not only its centre: a building is targetable at every cell it covers.
      - If so, and `groupWise`, and the target already has `MaxAttackersPerTarget` attackers: switch to
-       `LeastTakenOfGroup` (nearest enemy near the target with fewer). Then, if the unit isn't in reach yet, queue
-       `mobile.MoveToTarget(self, target)` (the engine's `MoveAdjacentTo`, which aims for `Util.AdjacentCells`: next
-       to any cell the target covers, a melee unit's reach on every side), and after it the engine's
-       `Attack(self, target, allowMovement: true, forceAttack, color)`; set `Engaged`.
+       `LeastTakenOfGroup` (nearest enemy near the target with fewer). Then, if the unit has melee reach (under 3
+       cells) and isn't in reach yet, queue `mobile.MoveToTarget(self, target)` (the engine's `MoveAdjacentTo`, which
+       aims for `Util.AdjacentCells`: next to any cell the target covers, a melee unit's reach on every side), and
+       after it the engine's `Attack(self, target, allowMovement: true, forceAttack, color)`; set `Engaged`. Ranged
+       units in the same activity skip the walk: the engine's `Attack` stops them as soon as they are in range.
      - If the child `Attack` ended while the target is still there and could be fought (no way there, say), the
        order is over, as in the engine.
   3. Otherwise (blocked): attack `NearestReachableEnemy` (within `SearchRadius` of the unit, not the target, one it
