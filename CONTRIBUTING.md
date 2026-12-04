@@ -77,6 +77,8 @@ folders, file checksums or step-by-step reproduction logs.
   without UTF-8, so text kept in them loses every character outside ASCII.
 - **Balance may differ from the original** where testing shows it should; record such changes as **Mod change** in
   `docs/game`.
+- **Sounds in the original's files are used,** even where the original never plays them: for example the attack
+  voices of the Knight and the Velocis, which their attack-step lists switch off (`docs/formats/chr.md`).
 
 ## The pull request
 
