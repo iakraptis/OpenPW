@@ -17,7 +17,7 @@ do
     local function Check(ok, message) return BaseCheck(ok, "Combat: " .. message) end
     local function WaitFor(message, timeout, cond, andThen) return BaseWaitFor("Combat: " .. message, timeout, cond, andThen) end
     local function FinishWhenDone(_, deadline) Deadline = math.max(Deadline, deadline) end
-    local AttackMove, Exposure, FirstHit, GroupAttack, GroupEngage, GroupFocus, MeleeAround, Patrolling, MeleeBlocked, MissileModes, Repairing, Voices, WorldLoaded, enemy, me
+    local AttackMove, Exposure, FirstHit, RangedStandOff, GroupAttack, GroupEngage, GroupFocus, MeleeAround, Patrolling, MeleeBlocked, MissileModes, Repairing, Voices, WorldLoaded, enemy, me
     -- Combat. Damage is the original rule: attack minus the target's armour, at least 1 (docs/game/rules.md).
     -- 1. A melee hit (Powerman, attack 25) takes 25 from a Buildman (armour 0).
     -- 2. An arrow (Soldier, attack 20) takes 17 from a Powerman (armour 3).
@@ -37,6 +37,8 @@ do
     -- 11. A group sent with Attack at one of an enemy group spreads over it: six Powermen 12 cells away all hit within
     --    135 ticks. Right-clicked onto one, they stay on it: none of its neighbours is hit before it dies; then each hits
     --    one of them within 50 ticks (automatic targeting).
+    -- 12. A ranged unit sent at an enemy building out of its reach shoots from range: a Soldier 12 cells from a House
+    --    first hits it from more than 3 cells away (a melee unit walks next to it).
     WorldLoaded = function()
         me = Player.GetPlayer("Combat")
         enemy = Player.GetPlayer("Creeps")
@@ -54,6 +56,7 @@ do
         Later(5, MeleeAround)
         Later(5, Patrolling)
         Later(5, Voices)
+        Later(5, RangedStandOff)
         Exposure()
         Later(200, Repairing)
         FinishWhenDone("COMBAT", 2500)
@@ -67,6 +70,23 @@ do
         soldier.AttackMove(At(30, 44))
         WaitFor("an attack-moving Soldier attacks the enemy House on its way", 600, function()
             return house.IsDead or house.Health < house.MaxHealth
+        end)
+    end
+
+    RangedStandOff = function()
+        local foe = Player.GetPlayer("CombatFoe")
+        local house = Actor.Create("primitive-house", true, { Owner = foe, Location = At(46, 16) })
+        local soldier = Actor.Create("primitive-soldier", true, { Owner = me, Location = At(34, 17) })
+        Later(1, function() soldier.Attack(house) end)
+        local distance
+        Trigger.OnDamaged(house, function()
+            if not distance then
+                local v = soldier.CenterPosition - house.CenterPosition
+                distance = math.floor(math.sqrt(v.X * v.X + v.Y * v.Y))
+            end
+        end)
+        WaitFor("a Soldier sent at a House 12 cells away hits it", 400, function() return distance ~= nil end, function(ok)
+            if ok then Check(distance > 3 * 1024, "the Soldier shoots the House from more than 3 cells away (" .. distance .. ")") end
         end)
     end
 
