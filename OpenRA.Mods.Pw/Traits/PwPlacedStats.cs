@@ -9,6 +9,7 @@
  */
 #endregion
 
+using System.Reflection;
 using OpenRA.Mods.Common.Traits;
 using OpenRA.Traits;
 
@@ -36,9 +37,14 @@ namespace OpenRA.Mods.Pw.Traits
 		public override object Create(ActorInitializer init) { return new PwPlacedStats(init.GetOrDefault<PwStatsInit>()); }
 	}
 
-	public class PwPlacedStats : IPwStatBonus, IDamageModifier
+	public class PwPlacedStats : IPwStatBonus, IDamageModifier, ISync
 	{
 		readonly int attack, armor, damage;
+		[VerifySync]
+		int powerAttack;
+
+		[VerifySync]
+		int powerArmor;
 
 		public PwPlacedStats(PwStatsInit init)
 		{
@@ -53,9 +59,33 @@ namespace OpenRA.Mods.Pw.Traits
 			damage = init.Damage > 0 ? init.Damage : 100;
 		}
 
-		int IPwStatBonus.AttackBonus => attack;
+		internal void ApplyPowerCheat(Actor actor)
+		{
+			var levels = actor.TraitOrDefault<PwLevels>();
+			var oldAttack = levels?.AttackBonus ?? 0;
+			var oldArmor = levels?.ArmorBonus ?? 0;
+			levels?.SetMaximumLevel();
+			powerAttack += 100 + oldAttack - (levels?.AttackBonus ?? 0);
+			powerArmor += 100 + oldArmor - (levels?.ArmorBonus ?? 0);
+			if (actor.TraitOrDefault<Health>() is { } health)
+			{
+				// The engine's Health has no setter for its maximum (read by healing and repair): the cheat writes its backing
+				// field. Looked up here, not when the type loads, so an engine that renames it only costs this cheat its HP
+				// (cheat-test notices), not every game with placed units.
+				var maxHP = typeof(Health).GetField("<MaxHP>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance);
+				if (maxHP != null)
+				{
+					maxHP.SetValue(health, health.MaxHP + 100);
+					health.InflictDamage(actor, actor, new Damage(-100), true);
+				}
+			}
 
-		int IPwStatBonus.ArmorBonus => armor;
+			actor.TraitOrDefault<PwMana>()?.ApplyPowerCheat();
+		}
+
+		int IPwStatBonus.AttackBonus => attack + powerAttack;
+
+		int IPwStatBonus.ArmorBonus => armor + powerArmor;
 
 		int IDamageModifier.GetDamageModifier(Actor attacker, Damage damage) => this.damage;
 	}
