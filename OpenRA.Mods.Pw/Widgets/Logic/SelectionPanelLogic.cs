@@ -47,6 +47,7 @@ namespace OpenRA.Mods.Pw.Widgets.Logic
 		readonly ButtonWidget meatButton;
 		readonly ButtonWidget[] icons;
 		Actor[] shown = Array.Empty<Actor>();
+		int selectionHash;
 
 		[ObjectCreator.UseCtor]
 		public SelectionPanelLogic(Widget widget, World world)
@@ -62,6 +63,7 @@ namespace OpenRA.Mods.Pw.Widgets.Logic
 			tags = widget.Get<LabelWithTooltipWidget>("TAGS");
 			meatIcon = widget.Get<StretchedImageWidget>("MEAT_ICON");
 			meatButton = widget.Get<ButtonWidget>("MEAT_BUTTON");
+			SelectionInput.Bind(meatButton, world, SelectionCurrent);
 			lines = Enumerable.Range(0, 6).Select(i => widget.Get<LabelWithTooltipWidget>($"LINE_{i}")).ToArray();
 			icons = Enumerable.Range(0, MaxIcons).Select(i => widget.Get<ButtonWidget>($"UNIT_{i}")).ToArray();
 			for (var i = 0; i < icons.Length; i++)
@@ -70,13 +72,18 @@ namespace OpenRA.Mods.Pw.Widgets.Logic
 				var icon = icons[i];
 				icon.Get<SpriteWidget>("ICON").GetScale = () => (bar?.Scale ?? 1f) * 0.9f;
 				icon.Get<SpriteWidget>("ICON").GetSprite = () => null;
+				SelectionInput.Bind(icon, world, SelectionCurrent);
 				icon.OnClick = () =>
 				{
-					if (index < shown.Length && shown[index].IsInWorld)
+					if (index < shown.Length && IsInspectable(shown[index]) && world.Selection.Contains(shown[index]))
 						world.Selection.Combine(world, new[] { shown[index] }, false, true);
 				};
 			}
 		}
+
+		bool SelectionCurrent() => selectionHash == world.Selection.Hash;
+
+		static bool IsInspectable(Actor actor) => actor.IsInWorld && !actor.IsDead && !actor.Disposed;
 
 		static string Name(ActorInfo info)
 		{
@@ -114,11 +121,13 @@ namespace OpenRA.Mods.Pw.Widgets.Logic
 		public override void Tick()
 		{
 			bar ??= Ui.Root.GetOrNull<InterfaceBarWidget>("INTERFACE_BAR");
-			var selected = world.Selection.Actors.Where(a => a.IsInWorld && !a.IsDead).ToArray();
+			var selected = world.Selection.Actors.Where(IsInspectable).ToArray();
+			selectionHash = world.Selection.Hash;
 
 			// The container stays visible (a hidden widget's logic doesn't tick); its contents come and go.
 			if (selected.Length == 0)
 			{
+				shown = Array.Empty<Actor>();
 				portrait.Visible = name.Visible = tags.Visible = healthBack.Visible = healthFill.Visible = false;
 				meatIcon.Visible = meatButton.Visible = false;
 				Hide(lines);
@@ -195,7 +204,8 @@ namespace OpenRA.Mods.Pw.Widgets.Logic
 
 			var levels = actor.TraitOrDefault<PwLevels>();
 			if (levels != null)
-				entries.Add((FluentProvider.GetMessage("label-stat-level", "level", levels.Level, "xp", levels.Experience, "next", levels.ExperiencePerLevel),
+				entries.Add((FluentProvider.GetMessage("label-stat-level", "level", PwLevels.Shown(levels.Level),
+					"xp", levels.Experience, "next", levels.ExperiencePerLevel),
 					FluentProvider.GetMessage("tooltip-stat-level")));
 
 			if (actor.TraitsImplementing<Armament>().Any())
@@ -248,7 +258,11 @@ namespace OpenRA.Mods.Pw.Widgets.Logic
 						meatButton.Bounds = meatIcon.Bounds;
 						meatButton.IsDisabled = () => meat.Meat <= 0;
 						meatButton.GetTooltipText = () => FluentProvider.GetMessage("tooltip-drop-meat", "meat", meat.Meat);
-						meatButton.OnClick = () => world.IssueOrder(new Order(PwMeatEater.DropOrderID, actor, false));
+						meatButton.OnClick = () =>
+						{
+							if (PwSelection.IsCommandSelected(actor))
+								world.IssueOrder(new Order(PwMeatEater.DropOrderID, actor, false));
+						};
 					}
 
 					lineX += iconSize + pad;

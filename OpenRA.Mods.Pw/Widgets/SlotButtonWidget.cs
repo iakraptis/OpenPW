@@ -21,15 +21,22 @@ namespace OpenRA.Mods.Pw.Widgets
 	public class SlotButtonWidget : ButtonWidget
 	{
 		public Action OnRightClick;
+		internal Func<bool> IsBindingCurrent = () => true;
+		readonly World world;
 		bool rightPressed;
+		int? rightSelection;
 
 		[ObjectCreator.UseCtor]
-		public SlotButtonWidget(ModData modData)
-			: base(modData) { }
+		public SlotButtonWidget(ModData modData, World world)
+			: base(modData)
+		{
+			this.world = world;
+		}
 
 		protected SlotButtonWidget(SlotButtonWidget other)
 			: base(other)
 		{
+			world = other.world;
 			OnRightClick = other.OnRightClick;
 		}
 
@@ -37,7 +44,7 @@ namespace OpenRA.Mods.Pw.Widgets
 
 		public override bool HandleMouseInput(MouseInput mi)
 		{
-			if (mi.Button != MouseButton.Right || OnRightClick == null)
+			if (mi.Button != MouseButton.Right || (OnRightClick == null && !rightPressed))
 				return base.HandleMouseInput(mi);
 
 			if (mi.Event == MouseInputEvent.Down)
@@ -46,6 +53,7 @@ namespace OpenRA.Mods.Pw.Widgets
 					return false;
 
 				rightPressed = true;
+				rightSelection = IsBindingCurrent() ? world.Selection.Hash : null;
 				Game.Sound.PlayNotification(ModRules, null, "Sounds", ClickSound, null);
 				return true;
 			}
@@ -54,8 +62,8 @@ namespace OpenRA.Mods.Pw.Widgets
 			{
 				var released = rightPressed && RenderBounds.Contains(mi.Location);
 				rightPressed = false;
-				if (released)
-					OnRightClick();
+				if (released && rightSelection == world.Selection.Hash && IsBindingCurrent())
+					OnRightClick?.Invoke();
 
 				return YieldMouseFocus(mi);
 			}

@@ -23,10 +23,6 @@ in docs/game keep the original's ticks.
 ## Resources
 
 - **Berries** are the resource. Every player starts with 400 (`P_PLAYE` 0x144).
-- **Cheat:** typing `eat berry berry.` in the in-game message box, with the period, gives the player 10,000 berries
-  and closes the box; with anything else (`eat berry berry!`) it is an ordinary message. Single player only (seen in
-  the original's P01). In the mod (`PwReleaseCheats`): games with one human player on a local server, campaign and
-  skirmish, not hosted multiplayer; it works without the engine's debug mode.
 - Each berry bush starts with its own stock, set per bush in the map: 219 to 60,000 in the original maps, most
   skirmish bushes 4,000 (C, [map.md](../formats/map.md#map3-objects)). Hovering over either of its cells shows what
   is left. The art changes at 1,500, 1,000 and 500 left (C, `FUN_0045bb14`).
@@ -35,8 +31,8 @@ in docs/game keep the original's ticks.
   stock, instead of being used up for good. The count shows only while the bush is in sight ("Berries: 1500"); the
   original shows the count from when the player last saw it.
   **Mod change:** in skirmish and multiplayer the lobby's "Berries per Bush" can give every bush the same stock and
-  regrowth cap instead: 1,000, 4,000 or 8,000 (`PwBerryStock`; Map Default keeps each bush's own). Campaign missions
-  don't offer it: their bushes keep the stocks they were designed with.
+  regrowth cap instead: 1,000, 4,000, 8,000, 12,000, 16,000 or 20,000 (`PwBerryStock`; Map Default keeps each bush's
+  own). Campaign missions don't offer it: their bushes keep the stocks they were designed with.
 - **One worker gathers a bush at a time** (C, hand-written assembly in `Pw.exe`): a worker holds the bush for its
   gather animation (a "taken" bit in its `MAP3` word, `0x10000000`, set at `0x45bb89` with a table of holders at
   `0x54cb5c`/`0x54cb60`, freed at `0x45bc0b` when the animation ends, or at `0x45bc58` when it stops gathering).
@@ -52,6 +48,28 @@ in docs/game keep the original's ticks.
 - Elf Wizards don't carry: they stay at the bush, and each trip's berries fly to the Heaven on their own (Berry fly,
   `JW2_11` record 16: 16 flight frames, 4 px per tick).
 - Repair costs 2 berries per +5 HP (C, `0x459379`). Cancelling refunds the full cost (C, `0x4572dc`).
+
+## Message-box cheats
+
+In the original single-player campaign, press Enter to open the message box, type the command as shown and
+press Enter again. The dispatcher at `0x473877` looks up the input length and a checksum in the table at
+`0x6690d8`. For the checksum, it XORs each byte with the number of bytes remaining, including that byte, and
+sums the results. On success the message box closes silently at `0x4737fe`. An input that misses the table
+continues to ordinary message handling at `0x4737a6`. Different inputs can share the same length and checksum
+(C).
+
+| Input | Effect | In `Pw.exe` |
+|---|---|---|
+| `eat berry berry.` | Adds 10,000 berries to the current player (also seen in the original's P01). | `0x473afb` (C) |
+| `i got a power.` | Sets the player's primary selected unit to displayed level 10. Adds 100 to each of current HP, maximum HP, attack and armour, plus current and maximum mana for units with a mana pool. Repeating the command adds the bonuses again (also seen in the original). | `0x473b0d` (C) |
+| `where am i ?` | Reveals the map. Enter it again to restore fog while keeping the map explored. | `0x4738cb`, `0x467d14` (C) |
+| `skip the scenario.` | Takes the win transition for the current campaign stage. | `0x4738b8`, `0x456b6c` (C) |
+| `go stage #1` through `go stage #12` | Jumps to the numbered stage in the current tribe's campaign. Use unpadded numbers with no trailing period. | dispatch slots 19–30, `0x4738d9` to `0x473aa7` (C) |
+| `show ending story.` | Takes the final-stage ending path for the current tribe and exits the campaign loop. | `0x473ad1`, `0x456b94`–`0x456b99` (C) |
+
+**Mod change** — OpenPW has only the berry command so far (`PwReleaseCheats`): the others are not implemented. It
+matches the text exactly, case, spaces and the final period included, and works in campaign and skirmish games
+with one human player on a local server, not in hosted multiplayer, without the engine's debug mode.
 
 ## Combat
 
@@ -84,6 +102,25 @@ weapon range. Hold suppresses hunting and keeps the previous stance available fo
 The command panel offers these controls on BuildMan, PowerMan, Chief, RedElf, WhiteElf, Masos, Dilophos, Skeleton,
 Devil and the raised Zombie. The selection panel displays current and maximum health, including Demon kill points.
 Mana appears when the selected unit has positive mana capacity.
+
+### Attack timing seen in the original
+
+Measured in the original's missions, in original ticks; the first hit counts from when the attacker starts its attack,
+and the flight is the missile's time in the air.
+
+| Attacker → target (mission) | First hit | Damage per hit | Between hits | Flight |
+|---|---:|---:|---|---|
+| Jarrmyn → RiseZombie1 (P01) | 6 | 40 | | direct hit (weapon 8) |
+| RedElf → Galimimus (E01) | 13 | 20 | 27 | 5 (weapon 10) |
+| RedElf → Pteranodon (E01) | 10 | 20 | | 2–5 (weapon 10) |
+| Dilophos → Dilophosaurus (T01) | 10 | 30 | 29 | 2, at 122 px (weapon 20) |
+| Darkbat → Galimimus (custom game) | 13 | 26 | 43, 49 (it chased in between) | 2–4 (weapon 33) |
+| AngelElf → Galimimus (E04) | 10 | 150 | | 1 (weapon 16) |
+| Deca, a Devil → Velociraptor, Ceratosaurus (D01) | 19 | 150 | 41 | hits at once (weapon 34) |
+
+An attack order takes its target before the attacker gets in range: in P01 a PowerMan ordered at a Galimimus 257 px
+away started its attack at 39 px (distance as the larger axis gap plus a quarter of the smaller one). The exact
+ranges for firing, giving up a chase and picking a target unprovoked are not measured yet.
 
 ## Invisibility and detection
 
@@ -157,11 +194,14 @@ Units use population (`.chr` 0x184), and Houses, Nests and the main building pro
 
 ## Levels
 
-Units with flag bit 1 (0x1f4 & 2) gain levels 0–9 (C, `FUN_00458b2c`).
+Units with flag bit 1 (0x1f4 & 2) gain levels 0–9 (C, `FUN_00458b2c`). Players see them as 1–10, as the original's
+help file counts them (`Levelup.htm`), and so does OpenPW's selection panel and spell tooltips; these docs use the
+data's 0–9 unless they say otherwise.
 
 - Experience comes from kills only: the killing blow (`FUN_00457d4b`, when HP reaches 0) calls `FUN_00458adc`,
   which gives the killer the victim's population (`.chr` 0x184), unless the victim is allied or a building (move
-  class 1). Machines and wild creatures count like any unit. The remainder carries over to the next level.
+  class 1). Machines and wild creatures count like any unit. The remainder carries over to the next level. OpenPW
+  keeps no experience at the top level: what is left over from the last level-up goes too.
 
 - A level costs `xp_per_level − reduction` experience. The reduction comes from the "Reduce Level Up Exp."
   upgrade, 2 per level, kept per player at `0x54de20`.

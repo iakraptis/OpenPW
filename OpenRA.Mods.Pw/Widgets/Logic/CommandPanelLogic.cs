@@ -38,6 +38,8 @@ namespace OpenRA.Mods.Pw.Widgets.Logic
 		readonly World world;
 		readonly SlotButtonWidget[] slots;
 		readonly Widget positionCommands;
+		Actor[] commandSelection = [];
+		int selectionHash;
 		Actor[] positionUnits = [];
 		Actor paletteBuilder;
 		int? openBuildingGroup;
@@ -70,6 +72,8 @@ namespace OpenRA.Mods.Pw.Widgets.Logic
 			{
 				var s = slot;
 				s.Visible = false;
+				s.IsBindingCurrent = CommandsCurrent;
+				SelectionInput.Bind(s, world, s.IsBindingCurrent);
 				s.Get("DIM").IsVisible = () => s.IsDisabled();
 				s.Get("OUTLINE").IsVisible = () => s.IsHighlighted();
 			}
@@ -80,15 +84,19 @@ namespace OpenRA.Mods.Pw.Widgets.Logic
 				positionCommands.Visible = false;
 				var guard = positionCommands.Get<ButtonWidget>("GUARD_POSITION");
 				guard.OnClick = () => IssuePositionMode(PwPositionMode.GuardOrder);
+				SelectionInput.Bind(guard, world, PositionCommandsCurrent);
 				var hold = positionCommands.Get<ButtonWidget>("HOLD_POSITION");
 				hold.OnClick = () => IssuePositionMode(PwPositionMode.HoldOrder);
+				SelectionInput.Bind(hold, world, PositionCommandsCurrent);
 				hold.IsHighlighted = AllPositionUnitsHolding;
 			}
 		}
 
 		public override void Tick()
 		{
-			var selected = world.Selection.Actors.Where(CanCommand).ToArray();
+			var selected = world.Selection.Actors.Where(PwSelection.CanCommand).ToArray();
+			commandSelection = selected;
+			selectionHash = world.Selection.Hash;
 			var builder = selected.FirstOrDefault(a => a.TraitOrDefault<Builder>() != null);
 			var producer = selected.Length == 1 ? selected[0] : null;
 			var finished = producer?.TraitOrDefault<UnderConstruction>()?.IsComplete ?? true;
@@ -110,6 +118,7 @@ namespace OpenRA.Mods.Pw.Widgets.Logic
 			foreach (var slot in slots)
 			{
 				slot.Visible = false;
+				slot.OnClick = () => { };
 				slot.OnRightClick = null;
 				slot.Key = NoKey;
 			}
@@ -193,15 +202,23 @@ namespace OpenRA.Mods.Pw.Widgets.Logic
 				ShowSplit(splitSlot, merged);
 		}
 
-		bool CanCommand(Actor actor) => actor.IsInWorld && !actor.IsDead && actor.Owner == world.LocalPlayer;
+		bool CommandsCurrent() => selectionHash == world.Selection.Hash && commandSelection.All(PwSelection.CanCommand);
+
+		// Death or transfer can invalidate part of the panel between UI ticks. Its position buttons can
+		// still act on the survivors, provided no commandable member has been added or deselected.
+		bool PositionCommandsCurrent() =>
+			commandSelection.Where(PwSelection.CanCommand).All(world.Selection.Contains) &&
+			world.Selection.Actors.Where(PwSelection.CanCommand).All(commandSelection.Contains);
 
 		bool AllPositionUnitsHolding()
 		{
-			// World updates can remove or transfer actors after the panel tick.
+			if (!PositionCommandsCurrent())
+				return false;
+
 			var anyHolding = false;
 			foreach (var unit in positionUnits)
 			{
-				if (!CanCommand(unit))
+				if (!PwSelection.IsCommandSelected(unit))
 					continue;
 
 				if (!unit.Trait<PwPositionMode>().Holding)
@@ -215,7 +232,7 @@ namespace OpenRA.Mods.Pw.Widgets.Logic
 
 		void IssuePositionMode(string order)
 		{
-			var units = positionUnits.Where(CanCommand).ToArray();
+			var units = positionUnits.Where(PwSelection.IsCommandSelected).ToArray();
 			if (units.Length == 0)
 				return;
 
@@ -360,8 +377,7 @@ namespace OpenRA.Mods.Pw.Widgets.Logic
 			slot.GetTooltipDesc = () => FluentProvider.GetMessage("tooltip-attack");
 			slot.Get<SpriteWidget>("ICON").GetSprite = () => icon;
 			slot.Get<LabelWidget>("PROGRESS").GetText = () => "";
-			slot.OnClick = () => world.OrderGenerator =
-				new PwAttackMoveOrderGenerator(world, attackers.Where(a => !a.IsDead));
+			slot.OnClick = () => world.OrderGenerator = new PwAttackMoveOrderGenerator(world, attackers);
 			slot.Key = attackMoveKey;
 		}
 
@@ -457,16 +473,13 @@ namespace OpenRA.Mods.Pw.Widgets.Logic
 			slot.Visible = true;
 			slot.GetText = () => "";
 			slot.IsHighlighted = () => openBuildingGroup == index;
-			slot.IsDisabled = () => !CanCommand(builder);
+			slot.IsDisabled = () => !PwSelection.CanCommand(builder);
 			slot.GetTooltipText = () => FluentProvider.GetMessage(label);
 			slot.GetTooltipDesc = () => "";
 			slot.Get<SpriteWidget>("ICON").GetSprite = () => icon;
 			slot.Get<LabelWidget>("PROGRESS").GetText = () => "";
 			slot.OnClick = () =>
 			{
-				if (!CanCommand(builder))
-					return;
-
 				world.CancelInputMode();
 				openBuildingGroup = openBuildingGroup == index ? null : index;
 			};
@@ -596,7 +609,7 @@ namespace OpenRA.Mods.Pw.Widgets.Logic
 				? FluentProvider.GetMessage($"spell-{info.Name}-desc")
 				: (spell.Info.Prerequisites.Length > 0 && (caster.TraitOrDefault<PwLevels>()?.Level ?? 0) >= info.MinLevel)
 				? FluentProvider.GetMessage($"spell-{info.Name}-locked")
-				: FluentProvider.GetMessage("label-spell-locked", "level", info.MinLevel);
+				: FluentProvider.GetMessage("label-spell-locked", "level", PwLevels.Shown(info.MinLevel));
 			slot.Get<SpriteWidget>("ICON").GetSprite = () => icon;
 			slot.Get<LabelWidget>("PROGRESS").GetText = () => cost > 0 ? $"{cost}" : "";
 			slot.IsDisabled = () => !spell.IsReady(caster);

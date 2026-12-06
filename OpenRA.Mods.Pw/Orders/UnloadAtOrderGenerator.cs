@@ -30,7 +30,7 @@ namespace OpenRA.Mods.Pw.Orders
 			this.transports = transports;
 		}
 
-		IEnumerable<Actor> Live => transports.Where(t => !t.IsDead && !t.Disposed && t.IsInWorld);
+		IEnumerable<Actor> Live => transports.Where(PwSelection.IsCommandSelected);
 
 		bool CanTarget(World world, CPos cell) => world.Map.Contains(cell) && Live.Any(t => t.Owner.Shroud.IsExplored(cell));
 
@@ -59,7 +59,7 @@ namespace OpenRA.Mods.Pw.Orders
 				world.CancelInputMode();
 		}
 
-		void IOrderGenerator.SelectionChanged(World world, IEnumerable<Actor> selected) { }
+		void IOrderGenerator.SelectionChanged(World world, IEnumerable<Actor> selected) => world.CancelInputMode();
 
 		IEnumerable<IRenderable> IOrderGenerator.Render(WorldRenderer wr, World world) { yield break; }
 

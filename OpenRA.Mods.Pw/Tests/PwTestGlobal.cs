@@ -27,8 +27,31 @@ namespace OpenRA.Mods.Pw.Tests
 	[ScriptGlobal("PwTest")]
 	public class PwTestGlobal : ScriptGlobal
 	{
+		PwTestSoundCapture soundCapture;
+		int2 pressedButtonPoint;
+
 		public PwTestGlobal(ScriptContext context)
 			: base(context) { }
+
+		[Desc("Record sound playback for a test map until EndSoundCapture is called.")]
+		public void BeginSoundCapture() => soundCapture = new PwTestSoundCapture(Context.World.Map);
+
+		[Desc("Count head-relative plays of any of the named WAV files since BeginSoundCapture.")]
+		public int SoundCount(string[] files) => soundCapture.Count(files);
+
+		[Desc("Stop recording sound playback and restore the usual sound engine.")]
+		public void EndSoundCapture()
+		{
+			soundCapture?.Restore();
+			soundCapture = null;
+		}
+
+		[Desc("Elapsed wall-clock milliseconds, for testing real-time effects such as attack warning cooldowns.")]
+		public double WallTime => Game.RunTime;
+
+		[Desc("Apply damage from a specified attacker, or the world if no attacker is given.")]
+		public void Damage(Actor victim, int amount, Actor attacker = null) =>
+			victim.InflictDamage(attacker ?? victim.World.WorldActor, new Damage(amount));
 
 		static void Resolve(Actor actor, Order order)
 		{
@@ -87,6 +110,19 @@ namespace OpenRA.Mods.Pw.Tests
 		[Desc("Set the berries left in a bush (to test emptying and regrowth quickly).")]
 		public void SetBerries(Actor bush, int amount) => bush.Trait<BerryBush>().SetRemaining(amount);
 
+		[Desc("A lobby option's value and label pairs, in dropdown order, comma separated.")]
+		public string LobbyOptionChoices(string id)
+		{
+			var map = Game.ModData.MapCache[Context.World.Map.Uid];
+			var option = map.PlayerActorInfo.TraitInfos<ILobbyOptions>()
+				.Concat(map.WorldActorInfo.TraitInfos<ILobbyOptions>())
+				.SelectMany(t => t.LobbyOptions(map)).Single(o => o.Id == id && o.IsVisible);
+			return string.Join(",", option.Values.Select(v => $"{v.Key}={v.Value}"));
+		}
+
+		[Desc("The value selected in the lobby for an option.")]
+		public string LobbyOptionValue(string id) => Context.World.LobbyInfo.GlobalSettings.OptionOrDefault(id, "");
+
 		[Desc("Every unit a building's own training queue offers, prerequisites aside, comma separated.")]
 		public string Trainable(Actor producer) =>
 			string.Join(",", producer.TraitsImplementing<ProductionQueue>().SelectMany(q => q.AllItems()).Select(a => a.Name));
@@ -118,6 +154,9 @@ namespace OpenRA.Mods.Pw.Tests
 			return button.IsDisabled() ? $"Locked: {text}" : text;
 		}
 
+		[Desc("The full tooltip description for a visible command in a grid cell.")]
+		public string CommandDescription(int index) => CommandButton(index)?.GetTooltipDesc() ?? "";
+
 		[Desc("Whether the position controls occupy their assigned cells without covering another command.")]
 		public bool PositionControlsAligned()
 		{
@@ -137,13 +176,58 @@ namespace OpenRA.Mods.Pw.Tests
 			if (button == null || button.IsDisabled())
 				return false;
 
-			var input = new DefaultInputHandler(Context.World);
-			var bounds = button.RenderBounds;
-			var point = new int2(bounds.Left + bounds.Width / 2, bounds.Top + bounds.Height / 2);
-			input.OnMouseInput(new MouseInput(MouseInputEvent.Down, MouseButton.Left, point, default, Modifiers.None, 1));
-			var focused = button.HasMouseFocus;
-			input.OnMouseInput(new MouseInput(MouseInputEvent.Up, MouseButton.Left, point, default, Modifiers.None, 1));
+			var focused = PressButton(button);
+			ReleasePanelButton();
 			return focused;
+		}
+
+		[Desc("Press and hold a command button across a selection change.")]
+		public bool PressCommandCell(int index) => CommandButton(index) is { } button && PressButton(button);
+
+		bool PressButton(ButtonWidget button)
+		{
+			var bounds = button.RenderBounds;
+			pressedButtonPoint = new int2(bounds.Left + bounds.Width / 2, bounds.Top + bounds.Height / 2);
+			new DefaultInputHandler(Context.World).OnMouseInput(
+				new MouseInput(MouseInputEvent.Down, MouseButton.Left, pressedButtonPoint, default, Modifiers.None, 1));
+			return button.HasMouseFocus;
+		}
+
+		[Desc("Release the mouse button at the panel location where it was pressed.")]
+		public void ReleasePanelButton() => new DefaultInputHandler(Context.World).OnMouseInput(
+			new MouseInput(MouseInputEvent.Up, MouseButton.Left, pressedButtonPoint, default, Modifiers.None, 1));
+
+		[Desc("Click the visible portrait with this English caption through normal widget input.")]
+		public bool ClickPortrait(string caption)
+		{
+			var button = Ui.Root.Get("SELECTION_PANEL").Children.OfType<ButtonWidget>()
+				.SingleOrDefault(b => b.Id.StartsWith("UNIT_", System.StringComparison.Ordinal) && b.IsVisible() &&
+					b.GetTooltipText().StartsWith(caption + " (", System.StringComparison.Ordinal));
+			if (button == null)
+				return false;
+
+			var focused = PressButton(button);
+			ReleasePanelButton();
+			return focused;
+		}
+
+		[Desc("Add one actor through the selection's normal additive click.")]
+		public void AddToSelection(Actor actor) => actor.World.Selection.Combine(actor.World, [actor], true, true);
+
+		[Desc("Run the active map order generator's confirmation and check its exact order and actor recipients.")]
+		public bool ConfirmTarget(CPos cell, string orderName, Actor[] recipients)
+		{
+			var world = Context.World;
+			var renderer = Context.WorldRenderer;
+			var pixel = renderer.ScreenPxPosition(world.Map.CenterOfCell(cell));
+			var input = new MouseInput(MouseInputEvent.Up, MouseButton.Left,
+				renderer.Viewport.WorldToViewPx(pixel), default, Modifiers.None, 1);
+			var orders = Sync.RunUnsynced(world, () => world.OrderGenerator.Order(world, cell, pixel, input).ToArray());
+			foreach (var order in orders)
+				world.IssueOrder(order);
+
+			return orders.All(o => o.OrderString == orderName) &&
+				orders.SelectMany(o => o.GroupedActors ?? [o.Subject]).ToHashSet().SetEquals(recipients);
 		}
 
 		static ButtonWidget CommandButton(int index)
@@ -168,11 +252,6 @@ namespace OpenRA.Mods.Pw.Tests
 
 		[Desc("The active map input mode.")]
 		public string InputMode() => Context.World.OrderGenerator.GetType().Name;
-
-		[Desc("Visible text from the selection panel's stat lines.")]
-		public string SelectionStats() => string.Join("|", Ui.Root.Get("SELECTION_PANEL").Children
-			.OfType<LabelWithTooltipWidget>().Where(w => w.Id.StartsWith("LINE_", System.StringComparison.Ordinal) && w.IsVisible())
-			.Select(w => w.GetText()));
 
 		[Desc("The selection panel's current health fill width. Zero when it is hidden.")]
 		public int SelectionHealthWidth()
@@ -266,12 +345,30 @@ namespace OpenRA.Mods.Pw.Tests
 		public bool Researched(Player player, string upgrade) =>
 			player.PlayerActor.TraitOrDefault<PwUpgrades>()?.IsResearched(upgrade) ?? false;
 
+		[Desc("The minimap completion pulses shown now (PwCompletionIndicators), oldest first, comma separated: Construction, Research, Training.")]
+		public string CompletionCues(Player player) =>
+			string.Join(",", player.PlayerActor.TraitOrDefault<PwCompletionIndicators>()?.Cues.Select(c => c.Type.ToString()) ?? []);
+
+		[Desc("How many attack markers (PwAttackAnnouncement) show on the player's minimap now.")]
+		public int AttackMarkers(Player player)
+		{
+			var alert = player.PlayerActor.TraitOrDefault<PwAttackAnnouncement>();
+			return alert?.Markers.Count(m => PwAttackAnnouncement.FrameAt(player.World.WorldTick - m.StartTick) >= 0) ?? 0;
+		}
+
+		[Desc("The text of every notification line so far (chat, notices), oldest first, separated by |.")]
+		public string NotificationLines() => string.Join("|", TextNotificationsManager.Notifications.Select(n => n.Text));
+
 		[Desc("Complete an upgrade level at once, as if researched.")]
 		public void CompleteUpgrade(Player player, string upgrade) =>
 			player.PlayerActor.Trait<PwUpgrades>().Complete(player.World.Map.Rules.Actors[upgrade]);
 
 		[Desc("How many items a building's queues hold.")]
 		public int QueueLength(Actor producer) => producer.TraitsImplementing<ProductionQueue>().Sum(q => q.AllQueued().Count());
+
+		[Desc("Whether the specified unit has finished its queue time and is waiting to spawn.")]
+		public bool TrainingReady(Actor producer, string unit) =>
+			producer.TraitsImplementing<ProductionQueue>().Any(q => q.CurrentItem() is { Done: true } item && item.Item == unit);
 
 		[Desc("Order a unit to pick up an item (the real pick-up order).")]
 		public void PickUp(Actor unit, Actor item) => OrderOn(unit, PwItemUser.OrderID, item);
@@ -318,6 +415,32 @@ namespace OpenRA.Mods.Pw.Tests
 
 		[Desc("Turns a unit's hunting on or off, as the Hunt button does.")]
 		public void Hunt(Actor actor, bool on) => Resolve(actor, PwHunter.Toggle(actor, on));
+
+		[Desc("Press and release a hotkey by its name (mod.chrome.yaml Hotkeys, e.g. ControlGroupCreate01), through the"
+			+ " interface as the keyboard would. False if the hotkey is unknown or nothing handled it.")]
+		public bool PressHotkey(string name)
+		{
+			if (!Game.ModData.Hotkeys.Definitions.Any(d => d.Name == name))
+				return false;
+
+			var key = Game.ModData.Hotkeys[name].GetValue();
+			var handled = OpenRA.Widgets.Ui.HandleKeyPress(new KeyInput { Event = KeyInputEvent.Down, Key = key.Key, Modifiers = key.Modifiers, MultiTapCount = 1 });
+			OpenRA.Widgets.Ui.HandleKeyPress(new KeyInput { Event = KeyInputEvent.Up, Key = key.Key, Modifiers = key.Modifiers, MultiTapCount = 1 });
+			return handled;
+		}
+
+		[Desc("The selection panel's visible stat lines after an interface update, separated by |.")]
+		public string SelectionStats()
+		{
+			OpenRA.Widgets.Ui.Tick();
+			return string.Join("|", OpenRA.Widgets.Ui.Root.Get("SELECTION_PANEL").Children
+				.OfType<OpenRA.Mods.Common.Widgets.LabelWithTooltipWidget>()
+				.Where(w => w.Id.StartsWith("LINE_", System.StringComparison.Ordinal) && w.IsVisible()).Select(w => w.GetText()));
+		}
+
+		[Desc("Whether exactly these actors are selected.")]
+		public bool SelectedExactly(Actor[] actors) =>
+			Context.World.Selection.Actors.Count == actors.Length && actors.All(a => Context.World.Selection.Contains(a));
 
 		[Desc("Selects these actors (replacing the selection), as a drag box does.")]
 		public void SelectAll(Actor[] actors) => actors[0].World.Selection.Combine(actors[0].World, actors, false, false);

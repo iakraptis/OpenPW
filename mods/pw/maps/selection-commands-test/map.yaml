@@ -82,6 +82,12 @@ Actors:
 	Revolver: primitive-revolver
 		Owner: Multi0
 		Location: 19,11
+	Wizard: elf-wizard
+		Owner: Multi0
+		Location: 8,4
+	LowRedElf: elf-redelf
+		Owner: Multi0
+		Location: 8,12
 	Sanctuary: primitive-sanctuary
 		Owner: Multi0
 		Location: 19,15
