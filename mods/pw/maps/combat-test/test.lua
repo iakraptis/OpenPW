@@ -17,7 +17,7 @@ do
     local function Check(ok, message) return BaseCheck(ok, "Combat: " .. message) end
     local function WaitFor(message, timeout, cond, andThen) return BaseWaitFor("Combat: " .. message, timeout, cond, andThen) end
     local function FinishWhenDone(_, deadline) Deadline = math.max(Deadline, deadline) end
-    local AttackMove, Exposure, FirstHit, GroupAttack, GroupEngage, GroupFocus, MeleeAround, Patrolling, MeleeBlocked, MissileModes, Repairing, Voices, WorldLoaded, enemy, me
+    local AttackMove, ControlGroups, Exposure, FirstHit, RangedStandOff, GroupAttack, GroupEngage, GroupFocus, MeleeAround, Patrolling, MeleeBlocked, MissileModes, Repairing, Voices, WorldLoaded, enemy, me
     -- Combat. Damage is the original rule: attack minus the target's armour, at least 1 (docs/game/rules.md).
     -- 1. A melee hit (Powerman, attack 25) takes 25 from a Buildman (armour 0).
     -- 2. An arrow (Soldier, attack 20) takes 17 from a Powerman (armour 3).
@@ -37,6 +37,10 @@ do
     -- 11. A group sent with Attack at one of an enemy group spreads over it: six Powermen 12 cells away all hit within
     --    135 ticks. Right-clicked onto one, they stay on it: none of its neighbours is hit before it dies; then each hits
     --    one of them within 50 ticks (automatic targeting).
+    -- 12. A ranged unit sent at an enemy building out of its reach shoots from range: a Soldier 12 cells from a House
+    --    first hits it from more than 3 cells away (a melee unit walks next to it).
+    -- 13. Control groups, with the keys: Ctrl+1 makes a group of the selected Powerman, Ctrl+2 of two others; 1 and 2
+    --    then select each group again, whatever is selected before.
     WorldLoaded = function()
         me = Player.GetPlayer("Combat")
         enemy = Player.GetPlayer("Creeps")
@@ -54,6 +58,8 @@ do
         Later(5, MeleeAround)
         Later(5, Patrolling)
         Later(5, Voices)
+        Later(5, RangedStandOff)
+        Later(5, ControlGroups)
         Exposure()
         Later(200, Repairing)
         FinishWhenDone("COMBAT", 2500)
@@ -67,6 +73,42 @@ do
         soldier.AttackMove(At(30, 44))
         WaitFor("an attack-moving Soldier attacks the enemy House on its way", 600, function()
             return house.IsDead or house.Health < house.MaxHealth
+        end)
+    end
+
+    -- Groups hold only the local player's units (the map's playable Multi0).
+    ControlGroups = function()
+        local player = Player.GetPlayer("Multi0")
+        local one = Actor.Create("primitive-powerman", true, { Owner = player, Location = At(36, 22) })
+        local two = Actor.Create("primitive-powerman", true, { Owner = player, Location = At(38, 22) })
+        local three = Actor.Create("primitive-powerman", true, { Owner = player, Location = At(40, 22) })
+        Later(1, function()
+            PwTest.Select(one)
+            Check(PwTest.PressHotkey("ControlGroupCreate01"), "Ctrl+1 is handled")
+            PwTest.SelectAll({ two, three })
+            Check(PwTest.PressHotkey("ControlGroupCreate02"), "Ctrl+2 is handled")
+            PwTest.Select(three)
+            PwTest.PressHotkey("ControlGroupSelect01")
+            Check(PwTest.SelectedExactly({ one }), "1 selects the first group")
+            PwTest.PressHotkey("ControlGroupSelect02")
+            Check(PwTest.SelectedExactly({ two, three }), "2 selects the second group")
+        end)
+    end
+
+    RangedStandOff = function()
+        local foe = Player.GetPlayer("CombatFoe")
+        local house = Actor.Create("primitive-house", true, { Owner = foe, Location = At(46, 16) })
+        local soldier = Actor.Create("primitive-soldier", true, { Owner = me, Location = At(34, 17) })
+        Later(1, function() soldier.Attack(house) end)
+        local distance
+        Trigger.OnDamaged(house, function()
+            if not distance then
+                local v = soldier.CenterPosition - house.CenterPosition
+                distance = math.floor(math.sqrt(v.X * v.X + v.Y * v.Y))
+            end
+        end)
+        WaitFor("a Soldier sent at a House 12 cells away hits it", 400, function() return distance ~= nil end, function(ok)
+            if ok then Check(distance > 3 * 1024, "the Soldier shoots the House from more than 3 cells away (" .. distance .. ")") end
         end)
     end
 
@@ -615,8 +657,17 @@ do
         local maxLevel = PwTest.Rule("primitive-buildman", "PwLevels", "MaxLevel")
         PwTest.GiveExperience(man, 2 * xp + 5)
         Check(PwTest.Level(man) == 2 and PwTest.Experience(man) == 5, (2 * xp + 5) .. " experience makes a Buildman level 2 with 5 over")
-        PwTest.GiveExperience(man, xp * maxLevel * 10)
-        Check(PwTest.Level(man) == maxLevel, "levels stop at " .. maxLevel)
+        -- Players see levels counted from 1, as the original's help file does (the data counts from 0). The panel shows
+        -- the Buildman once it is in the world, the next tick.
+        Later(1, function()
+            PwTest.Select(man)
+            local stats = PwTest.SelectionStats()
+            Check(string.find(stats, "Level 3 (", 1, true) ~= nil, "the selection panel shows data level 2 as Level 3 (" .. stats .. ")")
+            PwTest.GiveExperience(man, xp * maxLevel * 10)
+            Check(PwTest.Level(man) == maxLevel and PwTest.Experience(man) == 0, "levels stop at " .. maxLevel .. ", with no experience left over")
+            stats = PwTest.SelectionStats()
+            Check(string.find(stats, "Level " .. (maxLevel + 1) .. " (", 1, true) ~= nil, "the top level shows as Level " .. (maxLevel + 1) .. " (" .. stats .. ")")
+        end)
     end
 
     LevelNine = function()

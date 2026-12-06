@@ -75,9 +75,16 @@ namespace OpenRA.Mods.Pw.Traits
 		Armament[] armaments;
 
 		public int Level { get; private set; }
+
+		// The level as players see it: the data counts levels 0-9, the original shows them as 1-10 (its help file, Levelup.htm).
+		public static int Shown(int level) => level + 1;
 		public int Experience { get; private set; }
 
-		internal void SetMaximumLevel() => Level = info.MaxLevel;
+		internal void SetMaximumLevel()
+		{
+			Level = info.MaxLevel;
+			Experience = 0;
+		}
 
 		// Experience per level, less the player's "Reduce Level Up Exp." upgrade.
 		public int ExperiencePerLevel => Math.Max(1, info.XpPerLevel - PwUpgrades.Bonus(self, u => u.LevelCost));
@@ -121,6 +128,10 @@ namespace OpenRA.Mods.Pw.Traits
 				Experience -= ExperiencePerLevel;
 				Level++;
 			}
+
+			// No experience past the top level: what is left over from the last level-up goes too.
+			if (Level >= info.MaxLevel)
+				Experience = 0;
 
 			if (Level == previousLevel)
 				return;

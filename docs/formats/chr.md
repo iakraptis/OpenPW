@@ -88,16 +88,19 @@ equips a Blacksmith item.
 | 0x04 | `i32` height |
 | 0x08 | `i32` x offset |
 | 0x0c | `i32` y offset |
-| 0x10 | `i32` x offset when drawn mirrored: always `1 − width − x offset` |
-| 0x14 | `i32` y offset when drawn mirrored: always equal to the y offset |
+| 0x10 | `i32` x offset when drawn mirrored: `1 − width − x offset` in every frame checked |
+| 0x14 | `i32` y offset when drawn mirrored: equal to the y offset in every frame checked |
 | 0x18 | `i32` data size |
 | 0x1c | `i32` zero |
 
-The original draws a frame's top-left at the unit's position plus its offset, so frames of different sizes line up.
-The installer stores each frame's anchor for OpenRA as offset + size / 2 rounded down (`Units.Sheet`): the engine
-draws the top-left at the anchor minus half the size truncated to whole pixels, which gives back the offset exactly.
-With half the size as a fraction, frames of odd height or width were drawn a pixel apart from their neighbours, and
-animations shook as their frame sizes changed (reported by a tester, 2026-12-01).
+The renderer adds the signed frame offsets to the unit's screen position to find the top-left. The mirrored draw
+uses the second offset pair and writes each row from right to left (C, `0x45a63c` to `0x464589`). In the original,
+a 23 × 33 mirrored Buildman frame was drawn with its top-left at (108, 491) for a unit at (123, 508).
+
+The installer stores an OpenRA centre anchor per frame (`Units.Sheet`): on each axis, the offset plus half the size
+rounded down. The engine subtracts the same whole-pixel half size when it draws, which gives back the original
+top-left for odd and even sizes alike. With half the size as a fraction, frames of odd size were drawn a pixel
+off, and animations shook as their frame sizes changed.
 
 ### Frame data
 
@@ -167,18 +170,31 @@ defence (`StoneTower` 1, `Bubble` 8).
 Nine groups of standard `RIFF/WAVE` files, mono 16-bit at 11,025, 22,050 or 44,100 Hz, one after the other;
 counts at `0x2424`. The game picks one at random from the group (`FUN_0046950d`).
 
-| Group | Use | Trigger in `Pw.exe` |
+| Group | Event | Trigger in `Pw.exe` |
 |---|---|---|
-| 0 | Select. Wild creatures (types 64–90): when hit while idle and not fighting back, they run to a random spot within 64 px and roar 1 in 4 | `FUN_004624a3` (selection), `FUN_00458278` (reaction to a hit); select and acknowledge are each limited to one per second |
-| 1 | Acknowledge an order | `FUN_00462561`, called from about 20 order handlers |
-| 2 | Attack | `FUN_004626c7`, on the frames listed at `0x249c`, 1 in `record[0x2420]` |
-| 3 | Not played (`Wizard` has one) | |
-| 4 | Die | `FUN_00462616` |
-| 5 | Work (gathering, building) | `FUN_004627e1`, on frame `record[0x245c]` |
-| 6, 7 | Not played; most units have one sound in group 7 | |
-| 8 | Construction finished (workers only), local player only | `0x45e436` |
+| 0 | Selection, or a wild creature's reaction to a hit | `FUN_004624a3` (selection). `FUN_00458278`: an idle wild creature (types 64–90) hit while not fighting back runs to a random spot within 64 px and roars 1 in 4. Selection and order acknowledgement each wait 1,000 ms before playing again (C) |
+| 1 | Order acknowledgement, a move order included | `FUN_00462561`, called from about 20 order handlers (C) |
+| 2 | Attack voice | `FUN_004626c7` matches the attack animation's step against the list at `0x249c`, up to the first −1; a value *n* above 1 at `0x2420` plays it 1 in *n* (C) |
+| 3, 6 | Not played: no code reads their counts (`0x2430`, `0x243c`; `Wizard` has a group 3 sound) | (C) |
+| 4 | Death | `FUN_00462616`, heard where the unit is (`0x4623b2`) (C) |
+| 5 | Work (gathering, building) | `FUN_004627e1`, on the step at `0x245c`; the berry work calls it from `0x45e5f9` (workers) and `0x45f60b` (Wizard) (C) |
+| 7 | Unit trained, local player only | `0x4625cf`, called with the new unit from the training branch at `0x457375` (C) |
+| 8 | Construction finished, local player only | `FUN_00462680`, called with the builder from `0x45e436` and `0x45fbbd` (C) |
 
-Buildings have no sounds of their own and play global sounds (see `0x2448`–`0x2458`).
+Buildings use [global sounds](trc.md#jw2_05trc-global-sounds) via the indices at `0x2448`–`0x2458`. Weapon sounds
+are in [`JW2_12`](effect.md). The level-up sound is the clip of `JW2_11` effect 23 (its sound offset at `0x834`): a
+level gained at `0x458b79` starts effect 23 at `0x458c13`, which plays at `0x478d21` (C). In the original, a
+PowerMan's first level, gained on a Hunt kill, played it.
+
+**Mod change** — `PwAttackVoice` requests the attack voice at the weapon attack callback. `GatherBerries` requests
+the work voice when a worker reserves the bush and starts gathering.
+
+Some units have group 2 clips that are never played, because their `0x249c` list starts with −1: Knight, Knight
+(Spear of Justice), Soldier (Fire Arrow), Soldier (Venom Arrow), Velocis (4 clips; its step 7 comes after the −1),
+TwinRhamphos and both RiseZombies (C, the data). The Knight's is a recording of its own, not a copy of any of its other
+nine sounds (compared as 16-bit audio: best match 0.17 of 1); the Spear of Justice Knight's is the same recording at
+about 40% of the volume. The Velocis's four are separate recordings too (best match 0.17). **Mod change:** OpenPW
+plays them, as every unit's attack voice (`PwAttackVoice`).
 
 ## Confirmed by
 
