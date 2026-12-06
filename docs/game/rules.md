@@ -96,6 +96,13 @@ stuns for 12 ticks: the unit can't move or attack, tinted green (`^Poison` in we
 does it is not traced in `Pw.exe`; the record's 0x150, once taken for a damage kind, is the effect's draw style (C,
 `FUN_0047a8e0` picks the draw routine by it).
 
+**Mod change.** Guard cancels movement or other active orders and resumes the unit's normal automatic targeting.
+After a pursuit, it stays where combat ended. Hold Position cancels the active order and lets the unit fire within
+weapon range. Hold suppresses hunting and keeps the previous stance available for Guard or the next direct order.
+The command panel offers these controls on BuildMan, PowerMan, Chief, RedElf, WhiteElf, Masos, Dilophos, Skeleton,
+Devil and the raised Zombie. The selection panel displays current and maximum health, including Demon kill points.
+Mana appears when the selected unit has positive mana capacity.
+
 ### Attack timing seen in the original
 
 Measured in the original's missions, in original ticks; the first hit counts from when the attacker starts its attack,

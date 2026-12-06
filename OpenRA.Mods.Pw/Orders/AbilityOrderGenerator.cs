@@ -14,6 +14,7 @@ using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Graphics;
 using OpenRA.Orders;
+using OpenRA.Mods.Pw.Traits;
 using OpenRA.Traits;
 
 namespace OpenRA.Mods.Pw.Orders
@@ -49,7 +50,7 @@ namespace OpenRA.Mods.Pw.Orders
 
 		bool GroundTarget(World world, CPos cell) => onGround && world.Map.Contains(cell) && caster.Owner.Shroud.IsExplored(cell);
 
-		bool CasterGone => caster.IsDead || caster.Disposed || !caster.IsInWorld;
+		bool CasterGone => !PwSelection.IsCommandSelected(caster);
 
 		Actor TargetAt(World world, MouseInput mi) =>
 			world.ScreenMap.ActorsAtMouse(mi).Select(a => a.Actor).FirstOrDefault(a => canTarget(caster, a));
@@ -92,7 +93,7 @@ namespace OpenRA.Mods.Pw.Orders
 				world.CancelInputMode();
 		}
 
-		void IOrderGenerator.SelectionChanged(World world, IEnumerable<Actor> selected) { }
+		void IOrderGenerator.SelectionChanged(World world, IEnumerable<Actor> selected) => world.CancelInputMode();
 
 		IEnumerable<IRenderable> IOrderGenerator.Render(WorldRenderer wr, World world) { yield break; }
 
@@ -102,7 +103,7 @@ namespace OpenRA.Mods.Pw.Orders
 
 		string IOrderGenerator.GetCursor(World world, CPos cell, int2 worldPixel, MouseInput mi)
 		{
-			return (onGround ? GroundTarget(world, cell) : TargetAt(world, mi) != null) ? "ability" : "generic-blocked";
+			return !CasterGone && (onGround ? GroundTarget(world, cell) : TargetAt(world, mi) != null) ? "ability" : "generic-blocked";
 		}
 
 		bool IOrderGenerator.HandleKeyPress(KeyInput e) { return false; }
