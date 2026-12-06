@@ -66,6 +66,7 @@ namespace OpenRA.Mods.Pw.Effects
 			var scale = Math.Clamp(length / reach, minScale, maxScale);
 			var centre = new Vector3(a.X + MathF.Cos(angle) * pivotToCentre * scale, a.Y + MathF.Sin(angle) * pivotToCentre * scale, a.Z);
 			var topLeft = new Vector3(centre.X - 0.5f * scale * sprite.Size.X, centre.Y - 0.5f * scale * sprite.Size.Y, centre.Z);
+
 			// The angle is measured on screen, where y points down (clockwise positive); the renderer turns a sprite
 			// counter-clockwise for a positive rotation (Util.RotateQuadInto rotates by its negative), hence -angle.
 			Game.Renderer.WorldSpriteRenderer.DrawSprite(sprite, palette, topLeft, scale, new Vector3(1, 1, 1), 1f, -angle);

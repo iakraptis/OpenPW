@@ -73,8 +73,10 @@ destroyed, it fades out under the same sparks (`PwConjured`). The Wizard starts 
 the middle casting pose while gathering, then keeps casting toward the berry as it flies to the Heaven. It watches the
 berry until it arrives before starting the next gathering cycle. During gathering the Wizard channels a lightning beam
 to the bush; during building it stays beside the site and channels a beam into it instead of entering it. The gathering
-beam stops while the berry flies. **Mod change:** the beam is PVFX Foundry's Lightning Whip (CC0,
-`mods/pw/vfx/pvfx-foundry`), looping from the Wizard's hand to the bush or building. The Wizard's blue spell glows are drawn over it while gathering and building; the
+beam stops while the berry flies. The original shows this lightning beam, but its art has not been found in the game's
+files yet, so OpenPW draws a stand-in: a jagged line whose bends shift every tick. **Mod change:** with the Modernized
+Effects setting (Settings, Display; on by default) the beam is PVFX Foundry's Lightning Whip (CC0,
+`mods/pw/vfx/pvfx-foundry`) instead, looping from the Wizard's hand to the bush or building. The Wizard's blue spell glows are drawn over it while gathering and building; the
 Elf Build sparks play over the unfinished building. The Bubble Tower's bubble animation is drawn over trapped units
 at quarter scale.
 

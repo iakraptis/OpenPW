@@ -127,6 +127,11 @@ notification-population-limit = Population limit reached: build more Houses or N
 notification-construction-completed = Construction complete: { $name }
 notification-research-completed = Research complete: { $name }
 
+## Settings: Display (PwDisplaySettingsLogic)
+checkbox-modernized-effects =
+    .label = Modernized Effects
+    .tooltip = Newer effect art, such as the Wizard's lightning whip. Unchecked, the original's look.
+
 ## The interface bar
 tooltip-berries = Berries: gathered by workers from bushes, spent on buildings, units and research.
 tooltip-population = Population in use / limit. Units take population; the main building, Houses or Nests and production buildings provide it.
