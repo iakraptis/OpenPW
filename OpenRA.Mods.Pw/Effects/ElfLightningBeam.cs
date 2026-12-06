@@ -9,23 +9,28 @@
  */
 #endregion
 
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Effects;
 using OpenRA.Graphics;
-using OpenRA.Primitives;
 
 namespace OpenRA.Mods.Pw.Effects
 {
+	// The Wizard's beam while it gathers, builds or repairs: PVFX Foundry's Lightning Whip (mods/pw/vfx/pvfx-foundry, CC0),
+	// looping from the Wizard to the bush or building.
 	public class ElfLightningBeam : IEffect
 	{
+		// The whip sheet's frames are 138 x 88 with the pivot at (14, 44): 55 px left of the centre; the lash reaches about
+		// 112 px right of the pivot.
+		const float PivotToCentre = 55;
+		const float Reach = 112;
+
 		readonly World world;
 		readonly Actor source;
 		readonly Actor target;
+		readonly Animation whip;
 		bool stopped;
 		bool removalQueued;
-		int age;
 
 		public bool IsActive => !stopped && IsValid(source) && IsValid(target);
 
@@ -34,6 +39,8 @@ namespace OpenRA.Mods.Pw.Effects
 			this.world = world;
 			this.source = source;
 			this.target = target;
+			whip = new Animation(world, "pvfx-lightning-whip");
+			whip.PlayRepeating("loop");
 		}
 
 		public void Stop() => stopped = true;
@@ -42,7 +49,7 @@ namespace OpenRA.Mods.Pw.Effects
 		{
 			if (IsActive)
 			{
-				age++;
+				whip.Tick();
 				return;
 			}
 
@@ -63,25 +70,7 @@ namespace OpenRA.Mods.Pw.Effects
 			if (world.FogObscures(start) || world.FogObscures(end))
 				return Enumerable.Empty<IRenderable>();
 
-			var delta = end - start;
-			var horizontalLength = Math.Max(1, delta.HorizontalLength);
-			var points = new WPos[6];
-			points[0] = start;
-			points[^1] = end;
-			for (var i = 1; i < points.Length - 1; i++)
-			{
-				var wave = Math.Sin(age * 0.9 + i * 2.4);
-				var displacement = (int)(wave * 240);
-				var offset = new WVec(-delta.Y * displacement / horizontalLength,
-					delta.X * displacement / horizontalLength, 0);
-				points[i] = start + delta * i / (points.Length - 1) + offset;
-			}
-
-			return new IRenderable[]
-			{
-				new LightningRenderable(points, Color.FromArgb(150, 40, 100, 255), 6),
-				new LightningRenderable(points, Color.FromArgb(240, 210, 245, 255), 2)
-			};
+			return new IRenderable[] { new WhipRenderable(whip.Image, wr.Palette("effect"), start, end, PivotToCentre, Reach, 0.35f, 1.5f) };
 		}
 
 		static bool IsValid(Actor actor) => actor != null && !actor.IsDead && !actor.Disposed && actor.IsInWorld;

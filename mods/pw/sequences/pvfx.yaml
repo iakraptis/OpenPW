@@ -1,0 +1,12 @@
+# Effects from PVFX Foundry (mods/pw/vfx/pvfx-foundry, CC0).
+
+pvfx-lightning-whip:
+	Defaults:
+		Filename: vfx/pvfx-foundry/lightning-whip.png
+	# The lash twice (frames 1-5, 7: the opening spark, a flicker and the sparks that leave the hand left out), then the same twice
+	# flipped across the beam's line (frames 14-27 are frames 0-13 flipped top to bottom).
+	loop:
+		Length: 24
+		Frames: 1, 2, 3, 4, 5, 7, 1, 2, 3, 4, 5, 7, 15, 16, 17, 18, 19, 21, 15, 16, 17, 18, 19, 21
+		Tick: 60
+		BlendMode: Additive
