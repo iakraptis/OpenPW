@@ -43,6 +43,10 @@ namespace OpenRA.Mods.Pw.Activities
 		// a cell beside it (a melee weapon reaches the cells around its target), so the next ones spread over its group.
 		const int MaxAttackersPerTarget = 3;
 
+		// Weapons that reach less than this are melee (the longest, the Kelpa's fire, reaches 2c0); ranged ones reach 4c0
+		// and more.
+		static readonly WDist MeleeReach = WDist.FromCells(3);
+
 		readonly AttackFrontal attack;
 		readonly Mobile mobile;
 		readonly bool onActor;
@@ -136,10 +140,12 @@ namespace OpenRA.Mods.Pw.Activities
 		// The engine's Attack, after walking next to the target if it isn't in reach yet. The engine's Attack walks into
 		// range itself (MoveWithinRange), but looks for cells only around the target's centre: for a 6x4 main building
 		// those are five cells along one side, and the attackers that found them taken stood behind each other. Next to
-		// any cell the target covers (MoveAdjacentTo, Util.AdjacentCells) is in a melee unit's reach on every side.
+		// any cell the target covers (MoveAdjacentTo, Util.AdjacentCells) is in a melee unit's reach on every side. Only for
+		// melee reach (under MeleeReach): a ranged unit (Range 4c0 and up) shoots from where the engine's Attack stops it.
 		void QueueAttack(Actor self, in Target target, bool force)
 		{
-			if (target.Type == TargetType.Actor && !target.IsInRange(self.CenterPosition, attack.GetMaximumRangeVersusTarget(target)))
+			var range = attack.GetMaximumRangeVersusTarget(target);
+			if (target.Type == TargetType.Actor && range < MeleeReach && !target.IsInRange(self.CenterPosition, range))
 				QueueChild(mobile.MoveToTarget(self, target, targetLineColor: targetLineColor));
 
 			QueueChild(new Attack(self, target, true, force, targetLineColor));

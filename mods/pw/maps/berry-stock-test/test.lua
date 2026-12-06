@@ -1,9 +1,10 @@
--- Test: Berry stock option. The lobby's "Berries per Bush" (PwBerryStock; skirmish and multiplayer) set to 1,000 gives
--- every bush that stock and regrowth cap, whatever the map gives it. The bushes are the berry count test's: three with
--- their own stocks from P01 (1,500, 3,500, 5,000) and one without (the rule's 4,000). With the option at Map Default
--- (the berry count test) they keep their own.
--- 1. Every bush starts with 1,000 berries, and its tooltip shows 1,000.
--- 2. A bush can't be set above 1,000 (the cap regrowth stops at), even one whose own stock is higher.
+-- Test: Berry stock option. The lobby's "Berries per Bush" (PwBerryStock; skirmish and multiplayer) set to 20,000, the
+-- highest choice, gives every bush that stock and regrowth cap, whatever the map gives it. The bushes are the berry
+-- count test's: three with their own stocks from P01 (1,500, 3,500, 5,000) and one without (the rule's 4,000). With
+-- the option at Map Default (the berry count test) they keep their own.
+-- 1. The option lists Map Default and every amount, in order, and the lobby has 20,000 selected.
+-- 2. Every bush starts with 20,000 berries, and its tooltip shows 20,000.
+-- 3. A bush can't be set above 20,000 (the cap regrowth stops at).
 
 local function Stock(bush, amount, label)
     local berries = PwTest.Berries(bush)
@@ -13,13 +14,24 @@ local function Stock(bush, amount, label)
 end
 
 WorldLoaded = function()
-    Stock(SouthBush, 1000, "the bush of 1,500")
-    Stock(EastBush, 1000, "the bush of 3,500")
-    Stock(NorthBush, 1000, "the bush of 5,000")
-    Stock(AuthoredBush, 1000, "a bush without a stock of its own")
+    local choices = PwTest.LobbyOptionChoices("berrybushamount")
+    Check(choices == "map=Map Default,1000=1000,4000=4000,8000=8000,12000=12000,16000=16000,20000=20000",
+        "Berries per Bush offers Map Default and every amount in order (" .. choices .. ")")
+    local choice = PwTest.LobbyOptionValue("berrybushamount")
+    Check(choice == "20000", "the lobby has 20,000 selected (" .. choice .. ")")
 
-    PwTest.SetBerries(NorthBush, 5000)
-    Stock(NorthBush, 1000, "the bush of 5,000 set to 5,000")
+    Stock(SouthBush, 20000, "the bush of 1,500")
+    Stock(EastBush, 20000, "the bush of 3,500")
+    Stock(NorthBush, 20000, "the bush of 5,000")
+    Stock(AuthoredBush, 20000, "a bush without a stock of its own")
+
+    for _, bush in ipairs({ SouthBush, EastBush, NorthBush, AuthoredBush }) do
+        PwTest.SetBerries(bush, 20001)
+    end
+    Stock(SouthBush, 20000, "the bush of 1,500 set to 20,001")
+    Stock(EastBush, 20000, "the bush of 3,500 set to 20,001")
+    Stock(NorthBush, 20000, "the bush of 5,000 set to 20,001")
+    Stock(AuthoredBush, 20000, "a bush without a stock of its own set to 20,001")
 
     FinishWhenDone("BERRY STOCK", 10)
 end

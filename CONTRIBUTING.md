@@ -62,8 +62,9 @@ programs, startup hooks or scripts outside it: they don't run with the suite and
 ## Documentation
 
 - **`docs/formats`:** the original's file formats.
-- **`docs/game`:** the original's rules. Mark evidence the way the files already do (C: checked against the data,
-  D: decompiled), and label anything the mod does differently as **Mod change**.
+- **`docs/game`:** the original's rules. Mark evidence the way the files already do: **C** confirmed in
+  the code (decompiled `Pw.exe`), **D** deduced from the values only; say in words what was seen in the original
+  game. Don't redefine the marks per section. Label anything the mod does differently as **Mod change**.
 - **`docs/mod`:** systems of the mod itself, written so other OpenRA mods could reuse them.
 
 Put findings in the existing file that covers them. Please don't add per-task or per-ticket notes, new top-level docs
