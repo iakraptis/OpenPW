@@ -46,8 +46,10 @@ namespace OpenRA.Mods.Pw.AssetInstaller
 		// are blit modes).
 		const int FrameTick = 40 * PwTime.TicksPerOriginal;
 
-		// Smoke art: its palette holds only reds, which are the smoke's density, not colours (the Giant's bomb). It is
-		// drawn as black of that opacity, so it darkens the ground beneath (dark green smoke on grass, as in the game).
+		// Smoke art: the impact frames use only the palette's reds, which are the smoke's density, not colours (the Giant's
+		// bomb). They are drawn as black of that opacity, so they darken the ground beneath (dark green smoke on grass, as in
+		// the game). The flight frames (the bomb itself, a dark ball of greys drawn solid: blit mode 0 at 0x218) keep their
+		// colours; made smoke too, the ball was almost see-through.
 		static readonly HashSet<string> Smoke = ["weapon-throw-bomb"];
 
 		// Glowing art (fire, sparks, magic) is painted on black, which the game shows as light added to what lies beneath:
@@ -91,7 +93,8 @@ namespace OpenRA.Mods.Pw.AssetInstaller
 				if (frames.Count == 0)
 					continue;
 
-				c.WriteFile($"effects/{image}.png", Units.Sheet(frames, Smoke.Contains(image) ? SmokePalette(palette) : palette));
+				var smoke = Smoke.Contains(image) ? SmokePalette(palette) : palette;
+				c.WriteFile($"effects/{image}.png", Units.Sheet(frames, i => i >= flightStart && i < flightStart + flight ? palette : smoke));
 				sequences.Append(CultureInfo.InvariantCulture, $"{image}:\n\tDefaults:\n\t\tFilename: effects/{image}.png\n");
 				if (flight > 0)
 				{
