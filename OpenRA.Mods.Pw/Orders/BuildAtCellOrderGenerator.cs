@@ -79,7 +79,7 @@ namespace OpenRA.Mods.Pw.Orders
 			return viewport.ViewToWorld(viewport.WorldToViewPx(viewport.ViewToWorldPx(Viewport.LastMousePos) + preview.TopLeftScreenOffset));
 		}
 
-		bool BuilderGone => builder.IsDead || builder.Disposed || !builder.IsInWorld;
+		bool BuilderGone => !PwSelection.IsCommandSelected(builder);
 
 		MouseButton IOrderGenerator.ActionButton => TargetingButtons.Confirm;
 
@@ -120,7 +120,7 @@ namespace OpenRA.Mods.Pw.Orders
 				preview?.Tick();
 		}
 
-		void IOrderGenerator.SelectionChanged(World world, IEnumerable<Actor> selected) { }
+		void IOrderGenerator.SelectionChanged(World world, IEnumerable<Actor> selected) => world.CancelInputMode();
 
 		// The building see-through; its footprint red over it where it can't be placed (the whole footprint: placement
 		// can fail for the footprint as a whole, too close to a berry bush).
@@ -171,7 +171,7 @@ namespace OpenRA.Mods.Pw.Orders
 
 		string IOrderGenerator.GetCursor(World world, CPos cell, int2 worldPixel, MouseInput mi)
 		{
-			return Builder.CanPlace(world, builder, actorInfo, buildingInfo, TopLeft(cell)) ? worldDefaultCursor : "move-blocked";
+			return !BuilderGone && Builder.CanPlace(world, builder, actorInfo, buildingInfo, TopLeft(cell)) ? worldDefaultCursor : "move-blocked";
 		}
 
 		bool IOrderGenerator.HandleKeyPress(KeyInput e) { return false; }
