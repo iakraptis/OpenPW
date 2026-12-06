@@ -181,10 +181,18 @@ counts at `0x2424`. The game picks one at random from the group (`FUN_0046950d`)
 | 7 | Unit trained, local player only | `0x4625cf`, called with the new unit from the training branch at `0x457375` (C) |
 | 8 | Construction finished, local player only | `FUN_00462680`, called with the builder from `0x45e436` and `0x45fbbd` (C) |
 
+In the original's English Primitive Stage I, selecting BuildMan queued sound 33 and a move order queued sound 35.
+The work sound step is 14 for BuildMan, 5 for Wizard, and 21 for Dinos and Insect (D, `0x245c`). In an
+English run, Insect queued sound 389 on that step while gathering berries.
+
+Tyrannosaurus, Dilophosaurus and Picatyrano (records 64, 68 and 81) have group 2 clips, a valid attack sound
+step and an attack voice chance of one in three (D, `0x249c` and `0x2420`).
+
 Buildings use [global sounds](trc.md#jw2_05trc-global-sounds) via the indices at `0x2448`–`0x2458`. Weapon sounds
 are in [`JW2_12`](effect.md). The level-up sound is the clip of `JW2_11` effect 23 (its sound offset at `0x834`): a
 level gained at `0x458b79` starts effect 23 at `0x458c13`, which plays at `0x478d21` (C). In the original, a
-PowerMan's first level, gained on a Hunt kill, played it.
+PowerMan's fourth Hunt kill in English Primitive Stage I took him from displayed level 1 to 2 with 2 XP left.
+The level-up queued sound 609, and the Protoceratops death queued sound 527 one tick later.
 
 **Mod change** — `PwAttackVoice` requests the attack voice at the weapon attack callback. `GatherBerries` requests
 the work voice when a worker reserves the bush and starts gathering.
