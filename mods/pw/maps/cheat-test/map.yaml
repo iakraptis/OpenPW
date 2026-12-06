@@ -28,10 +28,35 @@ Actors:
 	Sanctuary: primitive-sanctuary
 		Owner: Multi0
 		Location: 6,12
+	Chief: primitive-chief
+		Owner: Multi0
+		Location: 5,9
+	Fighter: primitive-powerman
+		Owner: Multi0
+		Location: 7,9
+	NeutralFighter: primitive-powerman
+		Owner: Neutral
+		Location: 17,2
 
 Rules:
+	primitive-sanctuary:
+		RevealsShroud:
+			Range: 1c0
+	primitive-chief:
+		RevealsShroud:
+			Range: 1c0
+		PwMana:
+			RegenAmount: 0
+	primitive-powerman:
+		RevealsShroud:
+			Range: 1c0
 	player:
 		-ConquestVictoryConditions:
+		Shroud:
+			FogCheckboxEnabled: true
+			FogCheckboxLocked: true
+			ExploredMapCheckboxEnabled: false
+			ExploredMapCheckboxLocked: true
 	world:
 		-SpawnStartingUnits:
 		LuaScript:

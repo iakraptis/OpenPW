@@ -9,6 +9,7 @@
  */
 #endregion
 
+using System.IO;
 using System.Linq;
 using Eluant;
 using OpenRA.Mods.Common.Traits;
@@ -304,6 +305,27 @@ namespace OpenRA.Mods.Pw.Tests
 		[Desc("Submit a line of the in-game chat as Enter in the chat box does, for the original's cheats (PwReleaseCheats):",
 			"true when it was taken as a cheat (its order then follows, as any order).")]
 		public bool SubmitChat(string text) => PwReleaseCheats.TrySubmit(Context.World, text);
+
+		[Desc("The campaign cheat's story folder and destination folder, separated by a slash, or empty if rejected.")]
+		public string CampaignCheatRoute(string folder, string text)
+		{
+			var map = PwReleaseCheats.FindCampaignMap(folder);
+			if (map == null || PwReleaseCheats.CampaignRequest(text) is not { } request
+				|| PwReleaseCheats.CampaignStage(map, request) is not { } route)
+				return "";
+
+			return Path.GetFileName(route.Story?.Path) + "/" + Path.GetFileName(route.Next?.Path);
+		}
+
+		[Desc("Whether the player can see or has explored a cell: visible, explored, or shrouded.")]
+		public string ShroudStatus(Player player, CPos cell) =>
+			player.Shroud.IsVisible(cell) ? "visible" : player.Shroud.IsExplored(cell) ? "explored" : "shrouded";
+
+		[Desc("The unit's flat attack bonus, combined from all traits.")]
+		public int AttackBonus(Actor actor) => actor.TraitsImplementing<IPwStatBonus>().Sum(b => b.AttackBonus);
+
+		[Desc("The unit's flat armour bonus, combined from all traits.")]
+		public int ArmorBonus(Actor actor) => actor.TraitsImplementing<IPwStatBonus>().Sum(b => b.ArmorBonus);
 
 		[Desc("Makes the units meet and share their meat, as the Share meat button does (the first takes the order).")]
 		public void ShareMeat(Actor[] units) => Resolve(units[0], PwMeatEater.Share(units));
