@@ -43,7 +43,7 @@
 		VictoryMusic: victory
 		DefeatMusic: defeat
 	ScreenMap:
-	PwPrimarySelection:
+	Selection:
 	PwTerrainRenderer:
 		Tilesets:
 			JUNGLE: content|tilesets/jungle.trt

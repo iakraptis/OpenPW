@@ -9,7 +9,6 @@
  */
 #endregion
 
-using System;
 using System.Reflection;
 using OpenRA.Mods.Common.Traits;
 using OpenRA.Traits;
@@ -40,10 +39,6 @@ namespace OpenRA.Mods.Pw.Traits
 
 	public class PwPlacedStats : IPwStatBonus, IDamageModifier, ISync
 	{
-		// The pinned Health trait exposes no setter for the ceiling used by healing and repair.
-		static readonly FieldInfo MaxHP = typeof(Health).GetField("<MaxHP>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance)
-			?? throw new InvalidOperationException("Health.MaxHP backing field not found. Update PwPlacedStats for this engine.");
-
 		readonly int attack, armor, damage;
 		[VerifySync]
 		int powerAttack;
@@ -74,8 +69,15 @@ namespace OpenRA.Mods.Pw.Traits
 			powerArmor += 100 + oldArmor - (levels?.ArmorBonus ?? 0);
 			if (actor.TraitOrDefault<Health>() is { } health)
 			{
-				MaxHP.SetValue(health, health.MaxHP + 100);
-				health.InflictDamage(actor, actor, new Damage(-100), true);
+				// The engine's Health has no setter for its maximum (read by healing and repair): the cheat writes its backing
+				// field. Looked up here, not when the type loads, so an engine that renames it only costs this cheat its HP
+				// (cheat-test notices), not every game with placed units.
+				var maxHP = typeof(Health).GetField("<MaxHP>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance);
+				if (maxHP != null)
+				{
+					maxHP.SetValue(health, health.MaxHP + 100);
+					health.InflictDamage(actor, actor, new Damage(-100), true);
+				}
 			}
 
 			actor.TraitOrDefault<PwMana>()?.ApplyPowerCheat();

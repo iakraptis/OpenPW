@@ -53,8 +53,8 @@ namespace OpenRA.Mods.Pw.Traits
 					order = new Order(BerryOrder, subject, false);
 					break;
 				case "i got a power.":
-					var selected = (world.Selection as PwPrimarySelection)?.Primary;
-					if (!CanRaisePower(selected, player))
+					var selected = PowerTarget(world, player);
+					if (selected == null)
 						return false;
 
 					order = new Order(PowerOrder, subject, false) { ExtraData = selected.ActorID };
@@ -109,6 +109,13 @@ namespace OpenRA.Mods.Pw.Traits
 						&& CampaignStage(Game.ModData.MapCache[world.Map.Uid], order.ExtraData) is { } stage)
 					{
 						changingStage = true;
+
+						// As the original's skip takes the win path, the mission before the destination counts as won, which opens
+						// the destination in the campaign menu (skip: the current mission; go stage #N: mission N - 1; the
+						// ending: the last). Test maps leave the player's progress alone.
+						if (stage.Story is { } won && !won.Categories.Contains("Test"))
+							PwCampaignProgress.MarkWon(Path.GetFileName(won.Path.TrimEnd('/', '\\')));
+
 						Game.RunAfterTick(() =>
 						{
 							if (Game.IsCurrentWorld(world))
@@ -118,6 +125,23 @@ namespace OpenRA.Mods.Pw.Traits
 
 					break;
 			}
+		}
+
+		// The unit "i got a power." raises: of the player's own selected units that can take it, the strongest (the
+		// original ranks a selection this way: HP + mana + attack + armour; it adds a sixth field, seen as 0), and of
+		// equals the oldest.
+		static Actor PowerTarget(World world, Player player) =>
+			world.Selection.Actors.Where(a => CanRaisePower(a, player)).OrderBy(a => a.ActorID).MaxByOrDefault(Strength);
+
+		static long Strength(Actor actor)
+		{
+			var health = actor.TraitOrDefault<IHealth>();
+			var mana = actor.TraitOrDefault<PwMana>();
+			var weapon = actor.TraitsImplementing<Armament>().FirstOrDefault()?.Weapon;
+			var attack = weapon?.Warheads.OfType<Warheads.SubtractArmorDamageWarhead>().FirstOrDefault()?.Damage ?? 0;
+			var armor = actor.TraitsImplementing<PwArmor>().Sum(a => a.Value);
+			var bonuses = actor.TraitsImplementing<IPwStatBonus>().Sum(b => b.AttackBonus + b.ArmorBonus);
+			return (long)(health?.MaxHP ?? 0) + (mana?.Max ?? 0) + (mana?.Mana ?? 0) + attack + armor + bonuses;
 		}
 
 		static bool CanRaisePower(Actor actor, Player player)

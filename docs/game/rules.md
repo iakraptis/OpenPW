@@ -67,9 +67,12 @@ continues to ordinary message handling at `0x4737a6`. Different inputs can share
 | `go stage #1` through `go stage #12` | Jumps to the numbered stage in the current tribe's campaign. Use unpadded numbers with no trailing period. | dispatch slots 19–30, `0x4738d9` to `0x473aa7` (C) |
 | `show ending story.` | Takes the final-stage ending path for the current tribe and exits the campaign loop. | `0x473ad1`, `0x456b94`–`0x456b99` (C) |
 
-**Mod change** — OpenPW has only the berry command so far (`PwReleaseCheats`): the others are not implemented. It
-matches the text exactly, case, spaces and the final period included, and works in campaign and skirmish games
-with one human player on a local server, not in hosted multiplayer, without the engine's debug mode.
+OpenPW has all of them (`PwReleaseCheats`). Each matches the text exactly, case, spaces and the final period
+included, and works in campaign and skirmish games with one human player on a local server, not in hosted
+multiplayer, without the engine's debug mode. **Mod changes:** `i got a power.` raises the strongest of the player's
+selected units (HP + mana + attack + armour, the original's ranking of a selection; of equals the oldest), as OpenPW
+keeps no "primary" unit. The campaign commands count the mission before the destination as won, which opens the
+destination in the campaign menu (the original's skip takes the win path).
 
 ## Combat
 

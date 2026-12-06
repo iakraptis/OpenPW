@@ -3,8 +3,9 @@
 -- skirmish games are.
 -- 1. "eat berry berry!" is ordinary chat: it isn't taken as a cheat, and gives nothing.
 -- 2. "eat berry berry." (the exact phrase, with the period) is taken, and gives the player 10,000 berries.
--- 3. Power rejects empty and foreign selections. With two owned units selected, only the primary
---    is raised to max level and gains health, mana, attack and armour. Repeating adds the bonuses again.
+-- 3. Power needs a selection of the player's own units. With a Chief and a PowerMan selected, only the stronger (the
+--    Chief: HP + mana + attack + armour) is raised to max level and gains health, mana, attack and armour. Repeating
+--    adds the bonuses again.
 -- 4. Reveal makes distant cells visible. Using it again restores fog and keeps the cells explored.
 -- 5. Campaign commands are rejected on this non-campaign map. Check the story and destination
 --    routing for skips, the ending, and all twelve jumps in an installed campaign.
@@ -30,7 +31,7 @@ WorldLoaded = function()
     Later(12, function()
         Check(not PwTest.SubmitChat("i got a power."), "power requires a selection")
         PwTest.Select(NeutralFighter)
-        Check(not PwTest.SubmitChat("i got a power."), "power rejects a foreign primary")
+        Check(not PwTest.SubmitChat("i got a power."), "power ignores other players' units")
         Check(PwTest.ShroudStatus(me, far) == "shrouded", "the distant cell starts shrouded")
         Check(not PwTest.SubmitChat("where am i?"), "reveal requires the space before the question mark")
     end)
@@ -65,9 +66,9 @@ WorldLoaded = function()
         Check(not PwTest.SubmitChat("I got a power."), "power is case-sensitive")
         Check(not PwTest.SubmitChat("i got power."), "power requires the exact phrase")
         Check(PwTest.SubmitChat("i got a power."), "the exact power command is taken")
-        WaitFor("power raises the primary's max HP", 20, function() return Chief.MaxHealth == maxHp + 100 end, function(ok)
+        WaitFor("power raises the strongest selected unit's max HP", 20, function() return Chief.MaxHealth == maxHp + 100 end, function(ok)
             if not ok then return end
-            Check(PwTest.Level(Chief) == level, "the primary reaches the maximum level")
+            Check(PwTest.Level(Chief) == level, "the strongest selected unit reaches the maximum level")
             Check(Chief.Health == hp + 100, "power adds 100 current HP even when wounded")
             Check(PwTest.MaxMana(Chief) == maxMana + 100 and PwTest.Mana(Chief) == mana + 100,
                 "power adds 100 maximum and current mana")
