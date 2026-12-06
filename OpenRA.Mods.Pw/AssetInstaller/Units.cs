@@ -325,7 +325,11 @@ namespace OpenRA.Mods.Pw.AssetInstaller
 
 		// Shelf-packed frames with a one pixel gap; Frame[i] = region;anchor (below). Chrome images need a
 		// power-of-two sheet (powerOfTwo pads the height; the width already is one).
-		public static byte[] Sheet(List<(ChrFile.Frame Frame, bool Mirrored)> frames, Color[] palette, bool powerOfTwo = false)
+		public static byte[] Sheet(List<(ChrFile.Frame Frame, bool Mirrored)> frames, Color[] palette, bool powerOfTwo = false) =>
+			Sheet(frames, _ => palette, powerOfTwo);
+
+		// The same, with each frame's own palette (frame index → palette).
+		public static byte[] Sheet(List<(ChrFile.Frame Frame, bool Mirrored)> frames, Func<int, Color[]> paletteOf, bool powerOfTwo = false)
 		{
 			var regions = new List<Rectangle>();
 			int x = 0, y = 0, rowHeight = 0;
@@ -355,6 +359,7 @@ namespace OpenRA.Mods.Pw.AssetInstaller
 			{
 				var (f, mirrored) = frames[i];
 				var r = regions[i];
+				var palette = paletteOf(i);
 				for (var py = 0; py < f.Height; py++)
 				{
 					for (var px = 0; px < f.Width; px++)
