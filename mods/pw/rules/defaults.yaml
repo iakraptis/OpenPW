@@ -52,6 +52,8 @@
 	PwPatrol:
 	Guard:
 	Guardable:
+	# Stop or Hold (the command panel's Hold, key H): stays where it is and fights only within range until another order.
+	PwHold:
 	MustBeDestroyed:
 	# Its voices (the voice set named like its image) and death sound.
 	PwVoiced:

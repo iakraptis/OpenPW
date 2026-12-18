@@ -17,7 +17,7 @@ do
     local function Check(ok, message) return BaseCheck(ok, "Combat: " .. message) end
     local function WaitFor(message, timeout, cond, andThen) return BaseWaitFor("Combat: " .. message, timeout, cond, andThen) end
     local function FinishWhenDone(_, deadline) Deadline = math.max(Deadline, deadline) end
-    local AttackMove, ControlGroups, Exposure, FirstHit, RangedStandOff, GroupAttack, GroupEngage, GroupFocus, MeleeAround, Patrolling, MeleeBlocked, MissileModes, Repairing, Voices, WorldLoaded, enemy, me
+    local AttackMove, ControlGroups, Exposure, Holding, FirstHit, RangedStandOff, GroupAttack, GroupEngage, GroupFocus, MeleeAround, Patrolling, MeleeBlocked, MissileModes, Repairing, Voices, WorldLoaded, enemy, me
     -- Combat. Damage is the original rule: attack minus the target's armour, at least 1 (docs/game/rules.md).
     -- 1. A melee hit (Powerman, attack 25) takes 25 from a Buildman (armour 0).
     -- 2. An arrow (Soldier, attack 20) takes 17 from a Powerman (armour 3).
@@ -41,6 +41,9 @@ do
     --    first hits it from more than 3 cells away (a melee unit walks next to it).
     -- 13. Control groups, with the keys: Ctrl+1 makes a group of the selected Powerman, Ctrl+2 of two others; 1 and 2
     --    then select each group again, whatever is selected before.
+    -- 14. Hold (the command panel's Orders, key H): a selected Powerman on its way stops where it is and stays, and the
+    --    next order ends the hold. The Orders group keeps its places: Attack, Hunt, Patrol, Hold, Guard; a building
+    --    selected alone has none, only what it trains.
     WorldLoaded = function()
         me = Player.GetPlayer("Combat")
         enemy = Player.GetPlayer("Creeps")
@@ -60,6 +63,7 @@ do
         Later(5, Voices)
         Later(5, RangedStandOff)
         Later(5, ControlGroups)
+        Later(5, Holding)
         Exposure()
         Later(200, Repairing)
         FinishWhenDone("COMBAT", 2500)
@@ -77,6 +81,41 @@ do
     end
 
     -- Groups hold only the local player's units (the map's playable Multi0).
+    -- Groups, Hold's key and the panel answer only for the local player's units (the map's playable Multi0).
+    Holding = function()
+        local player = Player.GetPlayer("Multi0")
+        local holder = Actor.Create("primitive-powerman", true, { Owner = player, Location = At(20, 32) })
+        Later(1, function()
+            PwTest.Select(holder)
+            local slots = PwTest.CommandSlots()
+            Check(string.find(slots, "^Attack %(A%),Hunt %(off%) %(Z%),Patrol %(P%),Hold %(H%),Guard %(D%),%-|") ~= nil,
+                "the Orders group keeps its places (" .. slots .. ")")
+            holder.Move(At(34, 32))
+        end)
+        -- Under way, H: it stops where it is (the order arrives a frame later) and stays.
+        local stopped
+        Later(20, function()
+            Check(PwTest.PressHotkey("Hold"), "H is handled")
+            Later(3, function()
+                Check(PwTest.Holding(holder), "H puts the selected Powerman on hold")
+                stopped = holder.Location
+                Check(stopped.X < At(34, 32).X, "it stops short of where it was going (" .. tostring(stopped) .. ")")
+            end)
+        end)
+        Later(120, function()
+            Check(holder.Location == stopped, "the holding Powerman stays where it stopped (" .. tostring(holder.Location) .. ")")
+            PwTest.MoveOrder(holder, At(20, 34))
+            Later(2, function() Check(not PwTest.Holding(holder), "the next order ends the hold") end)
+        end)
+        local sanctuary = Actor.Create("primitive-sanctuary", true, { Owner = player, Location = At(30, 37) })
+        Later(2, function()
+            PwTest.Select(sanctuary)
+            local slots = PwTest.CommandSlots()
+            Check(string.find(slots, "^%-,%-,%-,%-,%-,%-|.+") ~= nil, "a building alone has no Orders, only what it trains (" .. slots .. ")")
+            PwTest.Select(holder)
+        end)
+    end
+
     ControlGroups = function()
         local player = Player.GetPlayer("Multi0")
         local one = Actor.Create("primitive-powerman", true, { Owner = player, Location = At(36, 22) })
