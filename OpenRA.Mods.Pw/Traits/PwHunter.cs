@@ -126,7 +126,7 @@ namespace OpenRA.Mods.Pw.Traits
 
 		void INotifyIdle.TickIdle(Actor self)
 		{
-			if (!Hunting || IsTraitDisabled || ++scanTicks < Info.ScanInterval)
+			if (!Hunting || IsTraitDisabled || PwHold.IsHolding(self) || ++scanTicks < Info.ScanInterval)
 				return;
 
 			scanTicks = 0;

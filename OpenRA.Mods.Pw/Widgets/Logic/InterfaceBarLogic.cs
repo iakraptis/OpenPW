@@ -57,6 +57,7 @@ namespace OpenRA.Mods.Pw.Widgets.Logic
 		float trainingProgress;
 		Rectangle radarArea;
 		readonly ButtonWidget[] slots;
+		readonly Widget ordersDivider;
 		readonly (ButtonWidget Button, string Area, string Image)[] buttons;
 		readonly Widget worldRoot, menuRoot, chatRoot;
 		Widget openPanel;
@@ -85,6 +86,7 @@ namespace OpenRA.Mods.Pw.Widgets.Logic
 			trainingIcon.GetSprite = () => null;
 			commands = widget.Get("COMMAND_PANEL");
 			slots = commands.Children.OfType<ButtonWidget>().Where(b => b.Id.StartsWith("SLOT_", System.StringComparison.Ordinal)).ToArray();
+			ordersDivider = commands.Get("ORDERS_DIVIDER");
 			foreach (var slot in slots)
 			{
 				slot.Get<SpriteWidget>("ICON").GetScale = () => bar.Scale;
@@ -218,19 +220,31 @@ namespace OpenRA.Mods.Pw.Widgets.Logic
 				art.Bounds = new WidgetBounds(0, 0, button.Bounds.Width, button.Bounds.Height);
 			}
 
-			// The slots: two rows, as many columns as fit, each the original 38 px icon scaled with the bar.
+			// The slots, each the original 38 px icon scaled with the bar, in two rows: the Orders group (the first
+			// CommandPanelLogic.OrderSlots, three columns, the same commands always in the same places), a divider, then the
+			// unit's own actions in as many columns as fit.
 			var size = (int)(SlotSize * bar.Scale);
 			var gap = (commands.Bounds.Height - SlotRows * size) / (SlotRows + 1);
-			var columns = System.Math.Max(1, (commands.Bounds.Width - gap) / (size + gap));
+			const int OrderColumns = CommandPanelLogic.OrderSlots / SlotRows;
+			// Half a slot between the groups, the divider in its middle.
+			var dividerWidth = Math.Max(1, (int)(2 * bar.Scale));
+			var dividerX = OrderColumns * (size + gap) + size / 4;
+			ordersDivider.Bounds = new WidgetBounds(dividerX, gap, dividerWidth, commands.Bounds.Height - 2 * gap);
+			var actionsX = dividerX + dividerWidth + size / 4;
+			var actionColumns = Math.Max(1, (commands.Bounds.Width - actionsX) / (size + gap));
 			for (var i = 0; i < slots.Length; i++)
 			{
 				var slot = slots[i];
-				slot.Bounds = new WidgetBounds(gap + i % columns * (size + gap), gap + i / columns * (size + gap), size, size);
+				var order = i < CommandPanelLogic.OrderSlots;
+				var j = order ? i : i - CommandPanelLogic.OrderSlots;
+				var columns = order ? OrderColumns : actionColumns;
+				var x = order ? gap : actionsX;
+				slot.Bounds = new WidgetBounds(x + j % columns * (size + gap), gap + j / columns * (size + gap), size, size);
 				slot.Get<SpriteWidget>("ICON").Bounds = new WidgetBounds(1, 1, size - 2, size - 2);
 				slot.Get("DIM").Bounds = new WidgetBounds(1, 1, size - 2, size - 2);
 				slot.Get("OUTLINE").Bounds = new WidgetBounds(0, 0, size, size);
 				slot.Get<LabelWidget>("PROGRESS").Bounds = new WidgetBounds(0, size - 16, size, 14);
-				if (i >= columns * SlotRows)
+				if (!order && j >= actionColumns * SlotRows)
 					slot.Visible = false;
 			}
 		}

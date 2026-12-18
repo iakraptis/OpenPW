@@ -60,6 +60,9 @@ namespace OpenRA.Mods.Pw.Tests
 		public void OrderOn(Actor actor, string order, Actor target) =>
 			Resolve(actor, new Order(order, actor, Target.FromActor(target), false));
 
+		[Desc("Give the unit the Move order to a cell, as a right click does (Lua's Move skips the order).")]
+		public void MoveOrder(Actor unit, CPos cell) => Resolve(unit, new Order("Move", unit, Target.FromCell(unit.World, cell), false));
+
 		[Desc("Send a unit with the Attack command to a place, as the command panel's button and a click do (the real ",
 			"AttackMove order; Lua's AttackMove queues the activity itself, without the order).")]
 		public void AttackMove(Actor unit, CPos cell) => Resolve(unit, new Order("AttackMove", unit, Target.FromCell(unit.World, cell), false));
@@ -300,6 +303,23 @@ namespace OpenRA.Mods.Pw.Tests
 				.Select(w => w.Get<OpenRA.Mods.Common.Widgets.LabelWidget>("LEVEL"))
 				.Select(l => l.IsVisible() ? l.GetText() : "-");
 			return (portrait.IsVisible() ? portrait.GetText() : "") + "|" + string.Join(",", grid);
+		}
+
+		[Desc("Whether the unit is holding its place (PwHold, the Hold command).")]
+		public bool Holding(Actor actor) => PwHold.IsHolding(actor);
+
+		[Desc("The command panel's slots after an interface update: each visible slot's tooltip title, with ! when it is",
+			"greyed out, or - for a hidden slot; | between the Orders group (the first six) and the unit's own actions.")]
+		public string CommandSlots()
+		{
+			OpenRA.Widgets.Ui.Tick();
+			var slots = OpenRA.Widgets.Ui.Root.Get("COMMAND_PANEL").Children.OfType<OpenRA.Mods.Common.Widgets.ButtonWidget>()
+				.Where(b => b.Id.StartsWith("SLOT_", System.StringComparison.Ordinal)).ToArray();
+			static string Name(OpenRA.Mods.Common.Widgets.ButtonWidget b) =>
+				!b.IsVisible() ? "-" : (b.IsDisabled() ? "!" : "") + (b.GetTooltipText?.Invoke() ?? "");
+			var orders = slots.Take(OpenRA.Mods.Pw.Widgets.Logic.CommandPanelLogic.OrderSlots).Select(Name);
+			var actions = slots.Skip(OpenRA.Mods.Pw.Widgets.Logic.CommandPanelLogic.OrderSlots).Where(b => b.IsVisible()).Select(Name);
+			return string.Join(",", orders) + "|" + string.Join(",", actions);
 		}
 
 		[Desc("Whether exactly these actors are selected.")]

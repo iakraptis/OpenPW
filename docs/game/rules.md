@@ -74,6 +74,21 @@ selected units (HP + mana + attack + armour, the original's ranking of a selecti
 keeps no "primary" unit. The campaign commands count the mission before the destination as won, which opens the
 destination in the campaign menu (the original's skip takes the win path).
 
+## Orders
+
+The original's manual (`Unitcontrol.htm`, `ShortKey.htm`) lists the orders every unit takes: Move (right click, past
+enemies and prey), Attack (A, then a click: walk there and attack what turns up; on a unit or building, attack it),
+Hunt (Z: an H mark, hunt the wild creatures in sight; enemies only in reply), Patrol (P, then a click: back and forth,
+fighting enemies, not prey) and Stop or Hold (H: stop where it is and stay, attacking only what is within reach,
+until the next order). OpenPW's Hold does that through the Defend stance, put back by the next order (`PwHold`); a
+holding unit doesn't hunt.
+
+The command panel shows them in two groups: the Orders (Attack, Hunt, Patrol; Hold, Guard, and Share meat when it can
+be done), always in the same places and greyed out where none of the selected units can use one, and then the unit's
+own actions (build list, training, abilities and spells, Unload, the Tyrano commands). The icons are the original's
+`Action.trt` buttons. **Mod change:** Guard (D, then a click on a friendly unit: follow and protect it) is OpenRA's;
+the original has none. The camera jump to the base, H in OpenRA, moves to Home, as H is Hold.
+
 ## Combat
 
 Damage per hit (C, `0x457cc4`):
