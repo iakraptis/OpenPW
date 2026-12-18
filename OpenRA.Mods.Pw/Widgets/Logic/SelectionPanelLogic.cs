@@ -27,7 +27,8 @@ namespace OpenRA.Mods.Pw.Widgets.Logic
 {
 	// The left panel of the interface bar: what is selected. One actor: its large portrait (the image's "portrait"
 	// sequence), name, health bar, and its numbers (HP, level and experience, attack, armour, the meat it carries, mana,
-	// a building's construction). Several: their small portraits with health bars; a click selects that one alone. A unit
+	// a building's construction). Several: their small portraits with health bars, and mana bars over them for units
+	// with mana; a click selects that one alone. A unit
 	// that gains levels shows its level in the portrait's top-right corner, large or small (the original shows it too;
 	// OpenPW's is plain text, one font and colour for every race).
 	// Every part has a tooltip. InterfaceBarLogic places the panel; this lays it out inside, scaled with the bar.
@@ -346,8 +347,22 @@ namespace OpenRA.Mods.Pw.Widgets.Logic
 
 				ShowLevel(icon.Get<LabelWidget>("LEVEL"), icon.Get<ColorBlockWidget>("LEVEL_BACK"), actor, 2, 2, size - 4);
 
+				// Mana, for units with a pool (the Chief, Elf spellcasters): a blue bar just over the health bar.
+				var mana = actor.TraitOrDefault<PwMana>();
+				var manaBar = icon.Get<ColorBlockWidget>("MANA");
+				manaBar.Visible = mana?.Max > 0;
+				if (manaBar.Visible)
+					manaBar.Bounds = new WidgetBounds(2, size - 9, (size - 4) * mana.Mana / mana.Max, 3);
+
 				var title = Name(actor.Info);
-				icon.GetTooltipText = () => health != null ? $"{title} ({health.HP}/{health.MaxHP})" : title;
+				icon.GetTooltipText = () =>
+				{
+					var text = health != null ? $"{title} ({health.HP}/{health.MaxHP}" : title;
+					if (mana?.Max > 0)
+						text += FluentProvider.GetMessage("label-portrait-mana", "mana", mana.Mana, "max", mana.Max);
+
+					return health != null ? text + ")" : text;
+				};
 			}
 		}
 	}

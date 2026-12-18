@@ -277,6 +277,9 @@ namespace OpenRA.Mods.Pw.Tests
 			if (!Game.ModData.Hotkeys.Definitions.Any(d => d.Name == name))
 				return false;
 
+			// The panels set their buttons' keys as they update: let them see the current selection first, as the frames
+			// between a click and a key press do.
+			OpenRA.Widgets.Ui.Tick();
 			var key = Game.ModData.Hotkeys[name].GetValue();
 			var handled = OpenRA.Widgets.Ui.HandleKeyPress(new KeyInput { Event = KeyInputEvent.Down, Key = key.Key, Modifiers = key.Modifiers, MultiTapCount = 1 });
 			OpenRA.Widgets.Ui.HandleKeyPress(new KeyInput { Event = KeyInputEvent.Up, Key = key.Key, Modifiers = key.Modifiers, MultiTapCount = 1 });
@@ -320,6 +323,17 @@ namespace OpenRA.Mods.Pw.Tests
 			var orders = slots.Take(OpenRA.Mods.Pw.Widgets.Logic.CommandPanelLogic.OrderSlots).Select(Name);
 			var actions = slots.Skip(OpenRA.Mods.Pw.Widgets.Logic.CommandPanelLogic.OrderSlots).Where(b => b.IsVisible()).Select(Name);
 			return string.Join(",", orders) + "|" + string.Join(",", actions);
+		}
+
+		[Desc("The mana bars on the group's portraits after an interface update: each visible portrait's bar as a percentage of",
+			"its full width, comma separated (- for a portrait without one).")]
+		public string GroupManaBars()
+		{
+			OpenRA.Widgets.Ui.Tick();
+			var panel = OpenRA.Widgets.Ui.Root.Get("SELECTION_PANEL");
+			return string.Join(",", panel.Children.Where(w => w.Id.StartsWith("UNIT_", System.StringComparison.Ordinal) && w.IsVisible())
+				.Select(w => (Icon: w, Bar: w.Get("MANA")))
+				.Select(p => p.Bar.IsVisible() ? (p.Bar.Bounds.Width * 100 / (p.Icon.Bounds.Width - 4)).ToString(System.Globalization.CultureInfo.InvariantCulture) : "-"));
 		}
 
 		[Desc("Whether exactly these actors are selected.")]
