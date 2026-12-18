@@ -289,6 +289,19 @@ namespace OpenRA.Mods.Pw.Tests
 				.Where(w => w.Id.StartsWith("LINE_", System.StringComparison.Ordinal) && w.IsVisible()).Select(w => w.GetText()));
 		}
 
+		[Desc("The level badges the selection panel shows after an interface update: the large portrait's (empty when hidden),",
+			"then | and each visible grid portrait's, comma separated (- for a portrait without one).")]
+		public string LevelBadges()
+		{
+			OpenRA.Widgets.Ui.Tick();
+			var panel = OpenRA.Widgets.Ui.Root.Get("SELECTION_PANEL");
+			var portrait = panel.Get<OpenRA.Mods.Common.Widgets.LabelWidget>("PORTRAIT_LEVEL");
+			var grid = panel.Children.Where(w => w.Id.StartsWith("UNIT_", System.StringComparison.Ordinal) && w.IsVisible())
+				.Select(w => w.Get<OpenRA.Mods.Common.Widgets.LabelWidget>("LEVEL"))
+				.Select(l => l.IsVisible() ? l.GetText() : "-");
+			return (portrait.IsVisible() ? portrait.GetText() : "") + "|" + string.Join(",", grid);
+		}
+
 		[Desc("Whether exactly these actors are selected.")]
 		public bool SelectedExactly(Actor[] actors) =>
 			Context.World.Selection.Actors.Count == actors.Length && actors.All(a => Context.World.Selection.Contains(a));

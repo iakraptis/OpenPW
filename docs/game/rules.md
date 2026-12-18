@@ -192,7 +192,9 @@ Units use population (`.chr` 0x184), and Houses, Nests and the main building pro
 
 Units with flag bit 1 (0x1f4 & 2) gain levels 0–9 (C, `FUN_00458b2c`). Players see them as 1–10, as the original's
 help file counts them (`Levelup.htm`), and so does OpenPW's selection panel and spell tooltips; these docs use the
-data's 0–9 unless they say otherwise.
+data's 0–9 unless they say otherwise. The original shows a unit's level on its portrait too. **Mod change:** OpenPW's
+is plain text, the level from 1 in the portrait's top-right corner, large and in a group, in one font (FreeSans) and
+colour for every race; buildings and units without levels have none.
 
 - Experience comes from kills only: the killing blow (`FUN_00457d4b`, when HP reaches 0) calls `FUN_00458adc`,
   which gives the killer the victim's population (`.chr` 0x184), unless the victim is allied or a building (move
