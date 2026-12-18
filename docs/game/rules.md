@@ -15,10 +15,10 @@ items. Animations advance one sequence step per tick. A walking unit moves each 
 facing and current frame, plus the speed upgrade's bonus on each moving axis (C, `0x45d1a0`). So the "speed"
 in the race tables is pixels per tick: Soldier 5.8 px per tick, about 82 px per second at the default speed.
 
-The mod runs two world ticks for each original tick (`PwTime.TicksPerOriginal`, tickrate-plan.md): its game speeds
-are half the table's (36 ms at normal speed, close to OpenRA's 40), so the rules hold durations twice the original's
-and speeds per tick half (Soldier 2.9 px per world tick), and every animation frame lasts two world ticks. The tables
-in docs/game keep the original's ticks.
+The mod runs two world ticks for each original tick (`PwTime.TicksPerOriginal`,
+[tickrate-plan.md](../history/tickrate-plan.md)): its game speeds are half the table's (36 ms at normal speed, close to
+OpenRA's 40), so the rules hold durations twice the original's and speeds per tick half (Soldier 2.9 px per world tick),
+and every animation frame lasts two world ticks. The tables in docs/game keep the original's ticks.
 
 ## Resources
 
@@ -81,7 +81,8 @@ enemies and prey), Attack (A, then a click: walk there and attack what turns up;
 Hunt (Z: an H mark, hunt the wild creatures in sight; enemies only in reply), Patrol (P, then a click: back and forth,
 fighting enemies, not prey) and Stop or Hold (H: stop where it is and stay, attacking only what is within reach,
 until the next order). OpenPW's Hold does that through the Defend stance, put back by the next order (`PwHold`); a
-holding unit doesn't hunt.
+holding unit doesn't hunt. Control groups work as in the manual too: Ctrl+number makes one of the
+selected units, the number selects it again (a double press also centres the view on it).
 
 The command panel shows them in two groups: the Orders (Attack, Hunt, Patrol; Hold, Guard, and Share meat when it can
 be done), always in the same places and greyed out where none of the selected units can use one, and then the unit's
