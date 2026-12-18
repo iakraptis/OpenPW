@@ -611,7 +611,8 @@ do
     local DinosaurKill, Kill, LevelNine, LevelUp, LongRange, MachineKill, WorldLoaded, enemy, me
     -- Levels (docs/game/rules.md). A kill gives the killer the victim's population as experience: units, machines and
     -- wild creatures alike. Every XpPerLevel is a level, up to 9; attack and armour grow to their caps, and Level.lvt
-    -- adds range (Soldier +160 px at level 9).
+    -- adds range (Soldier +160 px at level 9). The selection panel shows levels from 1, on the Level line and as a badge on
+    -- each portrait of a unit that gains levels (large and in a group), updated as it levels.
     WorldLoaded = function()
         me = Player.GetPlayer("Levels")
         enemy = Player.GetPlayer("Creeps")
@@ -667,6 +668,26 @@ do
             Check(PwTest.Level(man) == maxLevel and PwTest.Experience(man) == 0, "levels stop at " .. maxLevel .. ", with no experience left over")
             stats = PwTest.SelectionStats()
             Check(string.find(stats, "Level " .. (maxLevel + 1) .. " (", 1, true) ~= nil, "the top level shows as Level " .. (maxLevel + 1) .. " (" .. stats .. ")")
+        end)
+
+        -- The level badge on the portraits: a new unit shows 1; a level gained while selected shows at once; the top level
+        -- shows 10 and stays there; in a group, each unit that gains levels has its own, a building none.
+        local fresh = Actor.Create("primitive-powerman", true, { Owner = me, Location = At(30, 3) })
+        local house = Actor.Create("primitive-house", true, { Owner = me, Location = At(32, 6) })
+        Later(1, function()
+            PwTest.Select(fresh)
+            local badges = PwTest.LevelBadges()
+            Check(badges == "1|", "a new unit's portrait shows level 1 (" .. badges .. ")")
+            PwTest.GiveExperience(fresh, PwTest.ExperiencePerLevel(fresh))
+            badges = PwTest.LevelBadges()
+            Check(badges == "2|", "a level gained while selected shows at once (" .. badges .. ")")
+            PwTest.GiveLevels(fresh, maxLevel)
+            PwTest.GiveExperience(fresh, 10 * PwTest.ExperiencePerLevel(fresh))
+            badges = PwTest.LevelBadges()
+            Check(badges == (maxLevel + 1) .. "|", "the top level shows " .. (maxLevel + 1) .. " and stays (" .. badges .. ")")
+            PwTest.SelectAll({ fresh, man, house })
+            badges = PwTest.LevelBadges()
+            Check(badges == "|" .. (maxLevel + 1) .. "," .. (maxLevel + 1) .. ",-", "in a group each unit shows its level, a building none (" .. badges .. ")")
         end)
     end
 

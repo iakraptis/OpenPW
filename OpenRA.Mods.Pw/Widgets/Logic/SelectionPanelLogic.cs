@@ -11,6 +11,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using OpenRA.Graphics;
 using OpenRA.Mods.Common.Traits;
@@ -26,7 +27,9 @@ namespace OpenRA.Mods.Pw.Widgets.Logic
 {
 	// The left panel of the interface bar: what is selected. One actor: its large portrait (the image's "portrait"
 	// sequence), name, health bar, and its numbers (HP, level and experience, attack, armour, the meat it carries, mana,
-	// a building's construction). Several: their small portraits with health bars; a click selects that one alone.
+	// a building's construction). Several: their small portraits with health bars; a click selects that one alone. A unit
+	// that gains levels shows its level in the portrait's top-right corner, large or small (the original shows it too;
+	// OpenPW's is plain text, one font and colour for every race).
 	// Every part has a tooltip. InterfaceBarLogic places the panel; this lays it out inside, scaled with the bar.
 	public class SelectionPanelLogic : ChromeLogic
 	{
@@ -39,6 +42,8 @@ namespace OpenRA.Mods.Pw.Widgets.Logic
 		readonly Widget panel;
 		InterfaceBarWidget bar;
 		readonly SpriteWidget portrait;
+		readonly LabelWidget portraitLevel;
+		readonly ColorBlockWidget portraitLevelBack;
 		readonly ColorBlockWidget healthBack, healthFill;
 		readonly LabelWithTooltipWidget name;
 		readonly LabelWithTooltipWidget tags;
@@ -56,6 +61,8 @@ namespace OpenRA.Mods.Pw.Widgets.Logic
 			portrait = widget.Get<SpriteWidget>("PORTRAIT");
 			portrait.GetScale = () => bar?.Scale ?? 1f;
 			portrait.GetSprite = () => null;
+			portraitLevel = widget.Get<LabelWidget>("PORTRAIT_LEVEL");
+			portraitLevelBack = widget.Get<ColorBlockWidget>("PORTRAIT_LEVEL_BACK");
 			healthBack = widget.Get<ColorBlockWidget>("HEALTH_BACK");
 			healthFill = widget.Get<ColorBlockWidget>("HEALTH_FILL");
 			name = widget.Get<LabelWithTooltipWidget>("NAME");
@@ -119,7 +126,7 @@ namespace OpenRA.Mods.Pw.Widgets.Logic
 			// The container stays visible (a hidden widget's logic doesn't tick); its contents come and go.
 			if (selected.Length == 0)
 			{
-				portrait.Visible = name.Visible = tags.Visible = healthBack.Visible = healthFill.Visible = false;
+				portrait.Visible = portraitLevel.Visible = portraitLevelBack.Visible = name.Visible = tags.Visible = healthBack.Visible = healthFill.Visible = false;
 				meatIcon.Visible = meatButton.Visible = false;
 				Hide(lines);
 				Hide(icons);
@@ -152,6 +159,7 @@ namespace OpenRA.Mods.Pw.Widgets.Logic
 			portrait.Bounds = new WidgetBounds(pad, (height - size) / 2, size, size);
 			var sprite = Sequence(actor, "portrait") ?? Sequence(actor, "icon");
 			portrait.GetSprite = () => sprite;
+			ShowLevel(portraitLevel, portraitLevelBack, actor, portrait.Bounds.X, portrait.Bounds.Y, size);
 
 			var x = pad * 2 + size;
 			var textWidth = width - x - pad;
@@ -262,6 +270,24 @@ namespace OpenRA.Mods.Pw.Widgets.Logic
 			}
 		}
 
+		// The level in a portrait's top-right corner (x, y, size: the portrait's), on a brown box fitted to the number, for
+		// units that gain levels: counted from 1 as players see it (PwLevels.Shown). The panel lays out every tick, so a level
+		// gained while selected shows at once.
+		static void ShowLevel(LabelWidget label, ColorBlockWidget back, Actor actor, int x, int y, int size)
+		{
+			var levels = actor.TraitOrDefault<PwLevels>();
+			label.Visible = back.Visible = levels != null;
+			if (levels == null)
+				return;
+
+			var text = PwLevels.Shown(levels.Level).ToString(CultureInfo.InvariantCulture);
+			var height = back.Bounds.Height;
+			var width = Game.Renderer.Fonts[label.Font].Measure(text).X + 4;
+			back.Bounds = new WidgetBounds(x + size - width, y, width, height);
+			label.Bounds = new WidgetBounds(x + size - width, y, width, height);
+			label.GetText = () => text;
+		}
+
 		// The unit's traits worth naming: it flies, it is invisible to the enemy, it sees invisible units (detection that
 		// needs research counts once researched), it carries units.
 		static List<string> Tags(Actor actor)
@@ -286,7 +312,7 @@ namespace OpenRA.Mods.Pw.Widgets.Logic
 
 		void ShowMany(Actor[] selected, int width, int height, float k)
 		{
-			portrait.Visible = name.Visible = tags.Visible = healthBack.Visible = healthFill.Visible = false;
+			portrait.Visible = portraitLevel.Visible = portraitLevelBack.Visible = name.Visible = tags.Visible = healthBack.Visible = healthFill.Visible = false;
 			meatIcon.Visible = meatButton.Visible = false;
 			Hide(lines);
 
@@ -317,6 +343,8 @@ namespace OpenRA.Mods.Pw.Widgets.Logic
 					hp.Bounds = new WidgetBounds(2, size - 6, (size - 4) * health.HP / Math.Max(1, health.MaxHP), 4);
 					hp.GetColor = () => HealthColor(health);
 				}
+
+				ShowLevel(icon.Get<LabelWidget>("LEVEL"), icon.Get<ColorBlockWidget>("LEVEL_BACK"), actor, 2, 2, size - 4);
 
 				var title = Name(actor.Info);
 				icon.GetTooltipText = () => health != null ? $"{title} ({health.HP}/{health.MaxHP})" : title;

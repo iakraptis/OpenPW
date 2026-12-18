@@ -126,6 +126,22 @@ Container@PLAYER_WIDGETS:
 				Sprite@PORTRAIT:
 					Width: 50
 					Height: 50
+				# The selected unit's level (PwLevels.Shown) in the portrait's top-right corner, on a brown box; the same font and
+				# colours for every race. SelectionPanelLogic places and sizes them.
+				ColorBlock@PORTRAIT_LEVEL_BACK:
+					Width: 12
+					Height: 12
+					Color: 5C3A1C
+					Visible: false
+				Label@PORTRAIT_LEVEL:
+					Width: 20
+					Height: 12
+					Font: Tiny
+					Align: Center
+					TextColor: FFFFFF
+					Contrast: true
+					ContrastColorDark: 000000
+					Visible: false
 				ColorBlock@HEALTH_BACK:
 					Width: 100
 					Height: 5
@@ -221,6 +237,20 @@ Container@PLAYER_WIDGETS:
 							Width: 34
 							Height: 4
 							Color: 28C828
+						ColorBlock@LEVEL_BACK:
+							Width: 12
+							Height: 12
+							Color: 5C3A1C
+							Visible: false
+						Label@LEVEL:
+							Width: 34
+							Height: 12
+							Font: Tiny
+							Align: Center
+							TextColor: FFFFFF
+							Contrast: true
+							ContrastColorDark: 000000
+							Visible: false
 				Button@UNIT_1:
 					IgnoreChildMouseOver: true
 					Width: 38
@@ -236,6 +266,20 @@ Container@PLAYER_WIDGETS:
 							Width: 34
 							Height: 4
 							Color: 28C828
+						ColorBlock@LEVEL_BACK:
+							Width: 12
+							Height: 12
+							Color: 5C3A1C
+							Visible: false
+						Label@LEVEL:
+							Width: 34
+							Height: 12
+							Font: Tiny
+							Align: Center
+							TextColor: FFFFFF
+							Contrast: true
+							ContrastColorDark: 000000
+							Visible: false
 				Button@UNIT_2:
 					IgnoreChildMouseOver: true
 					Width: 38
@@ -251,6 +295,20 @@ Container@PLAYER_WIDGETS:
 							Width: 34
 							Height: 4
 							Color: 28C828
+						ColorBlock@LEVEL_BACK:
+							Width: 12
+							Height: 12
+							Color: 5C3A1C
+							Visible: false
+						Label@LEVEL:
+							Width: 34
+							Height: 12
+							Font: Tiny
+							Align: Center
+							TextColor: FFFFFF
+							Contrast: true
+							ContrastColorDark: 000000
+							Visible: false
 				Button@UNIT_3:
 					IgnoreChildMouseOver: true
 					Width: 38
@@ -266,6 +324,20 @@ Container@PLAYER_WIDGETS:
 							Width: 34
 							Height: 4
 							Color: 28C828
+						ColorBlock@LEVEL_BACK:
+							Width: 12
+							Height: 12
+							Color: 5C3A1C
+							Visible: false
+						Label@LEVEL:
+							Width: 34
+							Height: 12
+							Font: Tiny
+							Align: Center
+							TextColor: FFFFFF
+							Contrast: true
+							ContrastColorDark: 000000
+							Visible: false
 				Button@UNIT_4:
 					IgnoreChildMouseOver: true
 					Width: 38
@@ -281,6 +353,20 @@ Container@PLAYER_WIDGETS:
 							Width: 34
 							Height: 4
 							Color: 28C828
+						ColorBlock@LEVEL_BACK:
+							Width: 12
+							Height: 12
+							Color: 5C3A1C
+							Visible: false
+						Label@LEVEL:
+							Width: 34
+							Height: 12
+							Font: Tiny
+							Align: Center
+							TextColor: FFFFFF
+							Contrast: true
+							ContrastColorDark: 000000
+							Visible: false
 				Button@UNIT_5:
 					IgnoreChildMouseOver: true
 					Width: 38
@@ -296,6 +382,20 @@ Container@PLAYER_WIDGETS:
 							Width: 34
 							Height: 4
 							Color: 28C828
+						ColorBlock@LEVEL_BACK:
+							Width: 12
+							Height: 12
+							Color: 5C3A1C
+							Visible: false
+						Label@LEVEL:
+							Width: 34
+							Height: 12
+							Font: Tiny
+							Align: Center
+							TextColor: FFFFFF
+							Contrast: true
+							ContrastColorDark: 000000
+							Visible: false
 				Button@UNIT_6:
 					IgnoreChildMouseOver: true
 					Width: 38
@@ -311,6 +411,20 @@ Container@PLAYER_WIDGETS:
 							Width: 34
 							Height: 4
 							Color: 28C828
+						ColorBlock@LEVEL_BACK:
+							Width: 12
+							Height: 12
+							Color: 5C3A1C
+							Visible: false
+						Label@LEVEL:
+							Width: 34
+							Height: 12
+							Font: Tiny
+							Align: Center
+							TextColor: FFFFFF
+							Contrast: true
+							ContrastColorDark: 000000
+							Visible: false
 				Button@UNIT_7:
 					IgnoreChildMouseOver: true
 					Width: 38
@@ -326,6 +440,20 @@ Container@PLAYER_WIDGETS:
 							Width: 34
 							Height: 4
 							Color: 28C828
+						ColorBlock@LEVEL_BACK:
+							Width: 12
+							Height: 12
+							Color: 5C3A1C
+							Visible: false
+						Label@LEVEL:
+							Width: 34
+							Height: 12
+							Font: Tiny
+							Align: Center
+							TextColor: FFFFFF
+							Contrast: true
+							ContrastColorDark: 000000
+							Visible: false
 				Button@UNIT_8:
 					IgnoreChildMouseOver: true
 					Width: 38
@@ -341,6 +469,20 @@ Container@PLAYER_WIDGETS:
 							Width: 34
 							Height: 4
 							Color: 28C828
+						ColorBlock@LEVEL_BACK:
+							Width: 12
+							Height: 12
+							Color: 5C3A1C
+							Visible: false
+						Label@LEVEL:
+							Width: 34
+							Height: 12
+							Font: Tiny
+							Align: Center
+							TextColor: FFFFFF
+							Contrast: true
+							ContrastColorDark: 000000
+							Visible: false
 				Button@UNIT_9:
 					IgnoreChildMouseOver: true
 					Width: 38
@@ -356,6 +498,20 @@ Container@PLAYER_WIDGETS:
 							Width: 34
 							Height: 4
 							Color: 28C828
+						ColorBlock@LEVEL_BACK:
+							Width: 12
+							Height: 12
+							Color: 5C3A1C
+							Visible: false
+						Label@LEVEL:
+							Width: 34
+							Height: 12
+							Font: Tiny
+							Align: Center
+							TextColor: FFFFFF
+							Contrast: true
+							ContrastColorDark: 000000
+							Visible: false
 				Button@UNIT_10:
 					IgnoreChildMouseOver: true
 					Width: 38
@@ -371,6 +527,20 @@ Container@PLAYER_WIDGETS:
 							Width: 34
 							Height: 4
 							Color: 28C828
+						ColorBlock@LEVEL_BACK:
+							Width: 12
+							Height: 12
+							Color: 5C3A1C
+							Visible: false
+						Label@LEVEL:
+							Width: 34
+							Height: 12
+							Font: Tiny
+							Align: Center
+							TextColor: FFFFFF
+							Contrast: true
+							ContrastColorDark: 000000
+							Visible: false
 				Button@UNIT_11:
 					IgnoreChildMouseOver: true
 					Width: 38
@@ -386,6 +556,20 @@ Container@PLAYER_WIDGETS:
 							Width: 34
 							Height: 4
 							Color: 28C828
+						ColorBlock@LEVEL_BACK:
+							Width: 12
+							Height: 12
+							Color: 5C3A1C
+							Visible: false
+						Label@LEVEL:
+							Width: 34
+							Height: 12
+							Font: Tiny
+							Align: Center
+							TextColor: FFFFFF
+							Contrast: true
+							ContrastColorDark: 000000
+							Visible: false
 				Button@UNIT_12:
 					IgnoreChildMouseOver: true
 					Width: 38
@@ -401,6 +585,20 @@ Container@PLAYER_WIDGETS:
 							Width: 34
 							Height: 4
 							Color: 28C828
+						ColorBlock@LEVEL_BACK:
+							Width: 12
+							Height: 12
+							Color: 5C3A1C
+							Visible: false
+						Label@LEVEL:
+							Width: 34
+							Height: 12
+							Font: Tiny
+							Align: Center
+							TextColor: FFFFFF
+							Contrast: true
+							ContrastColorDark: 000000
+							Visible: false
 				Button@UNIT_13:
 					IgnoreChildMouseOver: true
 					Width: 38
@@ -416,6 +614,20 @@ Container@PLAYER_WIDGETS:
 							Width: 34
 							Height: 4
 							Color: 28C828
+						ColorBlock@LEVEL_BACK:
+							Width: 12
+							Height: 12
+							Color: 5C3A1C
+							Visible: false
+						Label@LEVEL:
+							Width: 34
+							Height: 12
+							Font: Tiny
+							Align: Center
+							TextColor: FFFFFF
+							Contrast: true
+							ContrastColorDark: 000000
+							Visible: false
 				Button@UNIT_14:
 					IgnoreChildMouseOver: true
 					Width: 38
@@ -431,6 +643,20 @@ Container@PLAYER_WIDGETS:
 							Width: 34
 							Height: 4
 							Color: 28C828
+						ColorBlock@LEVEL_BACK:
+							Width: 12
+							Height: 12
+							Color: 5C3A1C
+							Visible: false
+						Label@LEVEL:
+							Width: 34
+							Height: 12
+							Font: Tiny
+							Align: Center
+							TextColor: FFFFFF
+							Contrast: true
+							ContrastColorDark: 000000
+							Visible: false
 				Button@UNIT_15:
 					IgnoreChildMouseOver: true
 					Width: 38
@@ -446,6 +672,20 @@ Container@PLAYER_WIDGETS:
 							Width: 34
 							Height: 4
 							Color: 28C828
+						ColorBlock@LEVEL_BACK:
+							Width: 12
+							Height: 12
+							Color: 5C3A1C
+							Visible: false
+						Label@LEVEL:
+							Width: 34
+							Height: 12
+							Font: Tiny
+							Align: Center
+							TextColor: FFFFFF
+							Contrast: true
+							ContrastColorDark: 000000
+							Visible: false
 				Button@UNIT_16:
 					IgnoreChildMouseOver: true
 					Width: 38
@@ -461,6 +701,20 @@ Container@PLAYER_WIDGETS:
 							Width: 34
 							Height: 4
 							Color: 28C828
+						ColorBlock@LEVEL_BACK:
+							Width: 12
+							Height: 12
+							Color: 5C3A1C
+							Visible: false
+						Label@LEVEL:
+							Width: 34
+							Height: 12
+							Font: Tiny
+							Align: Center
+							TextColor: FFFFFF
+							Contrast: true
+							ContrastColorDark: 000000
+							Visible: false
 				Button@UNIT_17:
 					IgnoreChildMouseOver: true
 					Width: 38
@@ -476,6 +730,20 @@ Container@PLAYER_WIDGETS:
 							Width: 34
 							Height: 4
 							Color: 28C828
+						ColorBlock@LEVEL_BACK:
+							Width: 12
+							Height: 12
+							Color: 5C3A1C
+							Visible: false
+						Label@LEVEL:
+							Width: 34
+							Height: 12
+							Font: Tiny
+							Align: Center
+							TextColor: FFFFFF
+							Contrast: true
+							ContrastColorDark: 000000
+							Visible: false
 				Button@UNIT_18:
 					IgnoreChildMouseOver: true
 					Width: 38
@@ -491,6 +759,20 @@ Container@PLAYER_WIDGETS:
 							Width: 34
 							Height: 4
 							Color: 28C828
+						ColorBlock@LEVEL_BACK:
+							Width: 12
+							Height: 12
+							Color: 5C3A1C
+							Visible: false
+						Label@LEVEL:
+							Width: 34
+							Height: 12
+							Font: Tiny
+							Align: Center
+							TextColor: FFFFFF
+							Contrast: true
+							ContrastColorDark: 000000
+							Visible: false
 				Button@UNIT_19:
 					IgnoreChildMouseOver: true
 					Width: 38
@@ -506,6 +788,20 @@ Container@PLAYER_WIDGETS:
 							Width: 34
 							Height: 4
 							Color: 28C828
+						ColorBlock@LEVEL_BACK:
+							Width: 12
+							Height: 12
+							Color: 5C3A1C
+							Visible: false
+						Label@LEVEL:
+							Width: 34
+							Height: 12
+							Font: Tiny
+							Align: Center
+							TextColor: FFFFFF
+							Contrast: true
+							ContrastColorDark: 000000
+							Visible: false
 				Button@UNIT_20:
 					IgnoreChildMouseOver: true
 					Width: 38
@@ -521,6 +817,20 @@ Container@PLAYER_WIDGETS:
 							Width: 34
 							Height: 4
 							Color: 28C828
+						ColorBlock@LEVEL_BACK:
+							Width: 12
+							Height: 12
+							Color: 5C3A1C
+							Visible: false
+						Label@LEVEL:
+							Width: 34
+							Height: 12
+							Font: Tiny
+							Align: Center
+							TextColor: FFFFFF
+							Contrast: true
+							ContrastColorDark: 000000
+							Visible: false
 				Button@UNIT_21:
 					IgnoreChildMouseOver: true
 					Width: 38
@@ -536,6 +846,20 @@ Container@PLAYER_WIDGETS:
 							Width: 34
 							Height: 4
 							Color: 28C828
+						ColorBlock@LEVEL_BACK:
+							Width: 12
+							Height: 12
+							Color: 5C3A1C
+							Visible: false
+						Label@LEVEL:
+							Width: 34
+							Height: 12
+							Font: Tiny
+							Align: Center
+							TextColor: FFFFFF
+							Contrast: true
+							ContrastColorDark: 000000
+							Visible: false
 				Button@UNIT_22:
 					IgnoreChildMouseOver: true
 					Width: 38
@@ -551,6 +875,20 @@ Container@PLAYER_WIDGETS:
 							Width: 34
 							Height: 4
 							Color: 28C828
+						ColorBlock@LEVEL_BACK:
+							Width: 12
+							Height: 12
+							Color: 5C3A1C
+							Visible: false
+						Label@LEVEL:
+							Width: 34
+							Height: 12
+							Font: Tiny
+							Align: Center
+							TextColor: FFFFFF
+							Contrast: true
+							ContrastColorDark: 000000
+							Visible: false
 				Button@UNIT_23:
 					IgnoreChildMouseOver: true
 					Width: 38
@@ -566,6 +904,20 @@ Container@PLAYER_WIDGETS:
 							Width: 34
 							Height: 4
 							Color: 28C828
+						ColorBlock@LEVEL_BACK:
+							Width: 12
+							Height: 12
+							Color: 5C3A1C
+							Visible: false
+						Label@LEVEL:
+							Width: 34
+							Height: 12
+							Font: Tiny
+							Align: Center
+							TextColor: FFFFFF
+							Contrast: true
+							ContrastColorDark: 000000
+							Visible: false
 		# The current unit being trained, beside the selection panel.
 		Container@TRAINING_PANEL:
 			Width: 72
