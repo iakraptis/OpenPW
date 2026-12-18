@@ -170,6 +170,7 @@ tooltip-drop-meat = { $meat ->
    *[other] Drop the { $meat } meat it carries.
 }
 label-stat-mana = Mana { $mana }/{ $max }
+label-portrait-mana = , { $mana }/{ $max } mana
 tooltip-stat-mana = Mana for abilities; it refills over time.
 label-stat-construction = Building { $percent }%
 tooltip-stat-construction = Under construction: a Buildman inside is building it.

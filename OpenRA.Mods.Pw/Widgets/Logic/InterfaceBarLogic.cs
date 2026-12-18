@@ -226,6 +226,7 @@ namespace OpenRA.Mods.Pw.Widgets.Logic
 			var size = (int)(SlotSize * bar.Scale);
 			var gap = (commands.Bounds.Height - SlotRows * size) / (SlotRows + 1);
 			const int OrderColumns = CommandPanelLogic.OrderSlots / SlotRows;
+
 			// Half a slot between the groups, the divider in its middle.
 			var dividerWidth = Math.Max(1, (int)(2 * bar.Scale));
 			var dividerX = OrderColumns * (size + gap) + size / 4;

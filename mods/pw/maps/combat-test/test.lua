@@ -94,7 +94,9 @@ do
         end)
         -- Under way, H: it stops where it is (the order arrives a frame later) and stays.
         local stopped
+        -- Other sections select their own units meanwhile: select it again first.
         Later(20, function()
+            PwTest.Select(holder)
             Check(PwTest.PressHotkey("Hold"), "H is handled")
             Later(3, function()
                 Check(PwTest.Holding(holder), "H puts the selected Powerman on hold")
@@ -652,6 +654,7 @@ do
     -- wild creatures alike. Every XpPerLevel is a level, up to 9; attack and armour grow to their caps, and Level.lvt
     -- adds range (Soldier +160 px at level 9). The selection panel shows levels from 1, on the Level line and as a badge on
     -- each portrait of a unit that gains levels (large and in a group), updated as it levels.
+    -- In a group, a unit with mana has a mana bar on its portrait.
     WorldLoaded = function()
         me = Player.GetPlayer("Levels")
         enemy = Player.GetPlayer("Creeps")
@@ -727,6 +730,15 @@ do
             PwTest.SelectAll({ fresh, man, house })
             badges = PwTest.LevelBadges()
             Check(badges == "|" .. (maxLevel + 1) .. "," .. (maxLevel + 1) .. ",-", "in a group each unit shows its level, a building none (" .. badges .. ")")
+
+            -- A unit with mana has a mana bar on its group portrait, as full as its mana; the others none.
+            local chief = Actor.Create("primitive-chief", true, { Owner = me, Location = At(30, 8) })
+            Later(1, function()
+                PwTest.SetMana(chief, PwTest.MaxMana(chief) / 2)
+                PwTest.SelectAll({ chief, fresh })
+                local bars = PwTest.GroupManaBars()
+                Check(bars == "50,-", "a Chief at half mana has a half-full mana bar, a PowerMan none (" .. bars .. ")")
+            end)
         end)
     end
 
