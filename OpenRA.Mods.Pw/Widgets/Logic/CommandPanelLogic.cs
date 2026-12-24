@@ -76,10 +76,15 @@ namespace OpenRA.Mods.Pw.Widgets.Logic
 			}
 		}
 
+		static Actor[] Selected(World world) =>
+			world.Selection.Actors.Where(a => a.IsInWorld && !a.IsDead && a.Owner == world.LocalPlayer).ToArray();
+
+		// Whether the Orders group shows: something selected moves. Without it the actions take its place (InterfaceBarLogic).
+		public static bool HasOrders(World world) => Selected(world).Any(a => a.Info.HasTraitInfo<IMoveInfo>());
+
 		public override void Tick()
 		{
-			var player = world.LocalPlayer;
-			var selected = world.Selection.Actors.Where(a => a.IsInWorld && !a.IsDead && a.Owner == player).ToArray();
+			var selected = Selected(world);
 			var builder = selected.FirstOrDefault(a => a.TraitOrDefault<Builder>() != null);
 			var producer = selected.Length == 1 ? selected[0] : null;
 			var finished = producer?.TraitOrDefault<UnderConstruction>()?.IsComplete ?? true;
@@ -147,7 +152,7 @@ namespace OpenRA.Mods.Pw.Widgets.Logic
 		void ShowOrders(Actor[] selected)
 		{
 			var movers = selected.Where(a => a.Info.HasTraitInfo<IMoveInfo>()).ToArray();
-			ordersDivider.Visible = movers.Length > 0;
+			ordersDivider.Visible = HasOrders(world);
 			if (movers.Length == 0)
 				return;
 

@@ -91,7 +91,8 @@ within 8 cells of its destination.
 
 The command panel shows them in two groups: the Orders (Attack, Hunt, Patrol; Hold, Guard, and Share meat when it can
 be done), always in the same places and greyed out where none of the selected units can use one, and then the unit's
-own actions (build list, training, abilities and spells, Unload, the Tyrano commands). The icons are the original's
+own actions (build list, training, abilities and spells, Unload, the Tyrano commands). A building selected alone has no
+Orders: what it trains starts at the panel's left. The icons are the original's
 `Action.trt` buttons. **Mod change:** Guard (D, then a click on a friendly unit: follow and protect it) is OpenRA's;
 the original has none. The camera jump to the base, H in OpenRA, moves to Home, as H is Hold.
 
