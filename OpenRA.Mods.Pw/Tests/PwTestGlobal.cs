@@ -336,6 +336,23 @@ namespace OpenRA.Mods.Pw.Tests
 				.Select(p => p.Bar.IsVisible() ? (p.Bar.Bounds.Width * 100 / (p.Icon.Bounds.Width - 4)).ToString(System.Globalization.CultureInfo.InvariantCulture) : "-"));
 		}
 
+		[Desc("The sequence the unit's body shows now (WithInfantryBody): stand, walk, attack, ...")]
+		public string BodySequence(Actor actor)
+		{
+			var field = typeof(OpenRA.Mods.Common.Traits.Render.WithInfantryBody).GetField("DefaultAnimation",
+				System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+			var body = actor.TraitsImplementing<OpenRA.Mods.Common.Traits.Render.WithInfantryBody>().First(b => !b.IsTraitDisabled);
+			return ((OpenRA.Graphics.Animation)field.GetValue(body)).CurrentSequence.Name;
+		}
+
+		[Desc("Sends the units to a cell as a right click with all of them selected does: a spot around it for each (PwGroupMove).")]
+		public void GroupMove(Actor[] units, CPos cell)
+		{
+			var target = Target.FromCell(Context.World, cell);
+			foreach (var order in Orders.PwGroupMove.Spread(Context.World, units.Select(u => new Order("Move", u, target, false))))
+				Resolve(order.Subject, order);
+		}
+
 		[Desc("Whether exactly these actors are selected.")]
 		public bool SelectedExactly(Actor[] actors) =>
 			Context.World.Selection.Actors.Count == actors.Length && actors.All(a => Context.World.Selection.Contains(a));

@@ -243,6 +243,7 @@
 		MoveSequence: walk
 		DefaultAttackSequence: walk
 	-Mobile:
+	-PwMoveFinish:
 	-Targetable:
 	Targetable@AIR:
 		TargetTypes: Air, Wild
@@ -370,6 +371,8 @@
 		TargetTypes: Hover
 
 ^HoverMovement:
+	# Stopped short of its cell by others in the way, it goes the rest once they have moved.
+	PwMoveFinish:
 	Mobile:
 		TurnSpeed: 256
 		Locomotor: hover
@@ -409,6 +412,8 @@
 
 # Movement mixins (§3.1.1): Mobile needs the world's PathFinder and the named Locomotor.
 ^FootMovement:
+	# Stopped short of its cell by others in the way, it goes the rest once they have moved.
+	PwMoveFinish:
 	Mobile:
 		TurnSpeed: 256
 		Locomotor: foot
@@ -416,6 +421,8 @@
 		PauseOnCondition: petrified || stunned || bubbled
 
 ^HeavyMovement:
+	# Stopped short of its cell by others in the way, it goes the rest once they have moved.
+	PwMoveFinish:
 	Mobile:
 		TurnSpeed: 256
 		Locomotor: heavy
@@ -423,6 +430,8 @@
 		PauseOnCondition: petrified || stunned || bubbled
 
 ^WheeledMovement:
+	# Stopped short of its cell by others in the way, it goes the rest once they have moved.
+	PwMoveFinish:
 	Mobile:
 		TurnSpeed: 256
 		Locomotor: wheeled
@@ -463,6 +472,8 @@
 	PwMeleeAttack:
 		FacingTolerance: 128
 		PauseOnCondition: petrified || stunned || bubbled
+	# It stands still until its blow lands, also after a target on the run.
+	PwStandToStrike:
 	AutoTarget:
 		MinimumScanTimeInterval: 6
 		MaximumScanTimeInterval: 16
@@ -519,6 +530,8 @@
 
 ^Ranged:
 	Inherits: ^Melee
+	# It shoots on the move: standing for each shot, it lost most of them after a target on the run.
+	-PwStandToStrike:
 	AutoTargetPriority@DEFAULT:
 		ValidTargets: Ground, Air
 
