@@ -142,6 +142,17 @@ YAML, wherever `AttackMove` is, and removed where it is removed:
 	-PwAttackMoveFinish:
 ```
 
+### 4. `PwStandToStrike`: the blow (`Traits/Attack/PwStandToStrike.cs`)
+
+An `ISpeedModifier` of 0 from `INotifyAttack.PreparingAttack` until the armament's `FireDelay` has passed, while the unit
+is still in the same activity. Without it, a unit after a target on the run walks through its blow, and
+`WithInfantryBody` goes back to the walk animation at the first step: the unit glides along beside its target, which
+takes damage from nothing. The longer the `FireDelay`, the plainer it shows (Twin Velocis, 20 ticks).
+
+It costs hits on targets on the run, measured with two hunters in 340 original ticks: Powermen after a Buildman 16 as
+before, Twin Velocis after a Soldier 8 of 13, Velocis after a Buildman 2 of 4. Standing for the whole attack animation
+took the Powermen down to 9. Not on `^Ranged`: Soldiers would land 7 shots of 20.
+
 ### Settings outside the code
 
 - Melee weapon range `1c512`: the 8 cells around a one-cell target, diagonals included.
@@ -176,6 +187,7 @@ with a margin over the current rules' worst run.
 | MeleeBlocked (combat-test) | every cell around the target held by friendly workers | the unit fights another enemy, leaves the target alone, and returns once a cell is free |
 | Siege (crowd-test) | 20 units right-clicked onto an enemy Demon Den (6x4) 15 cells away | all hit it by tick 450 (340-364; never all by 3000 before the fix) |
 | Brawl (crowd-test) | 30 against 30, sent with Attack | at least 760 damage by tick 150 (842-1256); by tick 1000 no unit idle within 6 cells of an enemy |
+| Chase (crowd-test) | 2 Twin Velocis right-clicked onto a Buildman on the run | they stand still for every bite, its animation shows, and they land at least 6 in 340 ticks (14) |
 | Jam (crowd-test) | 40 units each way through a 2-cell gap | at least 50 of 80 through by tick 3000 (57-70 with a wait of 40, 35-38 with 8) |
 
 Pitfalls we hit writing them:
@@ -192,10 +204,10 @@ Pitfalls we hit writing them:
 
 ## Porting checklist
 
-1. Copy `MeleeAttack.cs`, `PwMeleeAttack.cs` and `PwAttackMoveFinish.cs`; rename the namespace and the `Pw` prefix.
+1. Copy `MeleeAttack.cs`, `PwMeleeAttack.cs`, `PwAttackMoveFinish.cs` and `PwStandToStrike.cs`; rename the namespace and the `Pw` prefix.
 2. Replace `PwTime.Ticks(15)` with your tick count for about half a second.
 3. In YAML: `PwMeleeAttack` instead of `AttackFrontal` on melee units; `PwAttackMoveFinish` next to `AttackMove`;
-   melee range `1c512`; `AutoTarget` `ScanRadius` 5-6; locomotor `WaitAverage` 40.
+   `PwStandToStrike` on melee units, removed on ranged ones; melee range `1c512`; `AutoTarget` `ScanRadius` 5-6; locomotor `WaitAverage` 40.
 4. If ranged units should also finish the Attack command, `PwAttackMoveFinish` works for them unchanged (it uses
    whatever attack bases the unit has).
 5. Port the tests with a helper that gives the real `AttackMove` order, then measure your own limits.

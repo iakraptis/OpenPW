@@ -20,7 +20,8 @@ namespace OpenRA.Mods.Pw.Orders
 	// The default order generator (mod.yaml), with items first: under the mouse, the engine targets the actor with the
 	// highest selection priority, and an item isn't selectable, so a building or unit overlapping it always won and the
 	// item couldn't be picked up. Here an item that a selected unit can equip (PwItemUser.CanPickUp) is the target
-	// whatever else is under the mouse; the other selected units get the order they would for its cell.
+	// whatever else is under the mouse; the other selected units get the order they would for its cell. A group sent to a
+	// place gets a spot for each unit (PwGroupMove).
 	public class PwUnitOrderGenerator : UnitOrderGenerator
 	{
 		public PwUnitOrderGenerator(World world)
@@ -46,9 +47,9 @@ namespace OpenRA.Mods.Pw.Orders
 		{
 			var item = ItemAtMouse(world, worldPixel);
 			if (item == null)
-				return base.OrderInner(world, cell, worldPixel, mi);
+				return PwGroupMove.Spread(world, base.OrderInner(world, cell, worldPixel, mi));
 
-			return ItemOrders(world, cell, mi, Target.FromActor(item));
+			return PwGroupMove.Spread(world, ItemOrders(world, cell, mi, Target.FromActor(item)));
 		}
 
 		IEnumerable<Order> ItemOrders(World world, CPos cell, MouseInput mi, Target target)

@@ -84,6 +84,11 @@ until the next order). OpenPW's Hold does that through the Defend stance, put ba
 holding unit doesn't hunt. Control groups work as in the manual too: Ctrl+number makes one of the
 selected units, the number selects it again (a double press also centres the view on it).
 
+A group sent somewhere with a right click gets a cell for each unit around the place, in the arrangement the units
+already have (`PwGroupMove`; the original gives each its own target too, seen in OpenPW-RU's capture of P01's three BuildMen). A unit others
+stopped on the way goes on once they have moved (`PwMoveFinish`): OpenRA's move ends for good where the unit is blocked
+within 8 cells of its destination.
+
 The command panel shows them in two groups: the Orders (Attack, Hunt, Patrol; Hold, Guard, and Share meat when it can
 be done), always in the same places and greyed out where none of the selected units can use one, and then the unit's
 own actions (build list, training, abilities and spells, Unload, the Tyrano commands). The icons are the original's
@@ -98,6 +103,8 @@ Damage per hit (C, `0x457cc4`):
 
 - The attacker's side is ×1.5, rounded down, under the Chief's morale (unit flags 0x1f000; [The Chief](#the-chief)).
 - The target's armour is raised by a percentage under a shield effect (flags 0xc00).
+- **Mod change:** a melee unit stands still from the start of its blow until it lands (`PwStandToStrike`), so that its
+  attack shows; after a target on the run it then has to catch up. Ranged units shoot on the move.
 - Weapons with a splash radius (weapon record 0x1f8) hit everything inside it
   ([effect.md](../formats/effect.md)).
 - Whether a weapon can hit a unit is the bit of its target mask (weapon 0x154) for the unit's movement class (`.chr`
