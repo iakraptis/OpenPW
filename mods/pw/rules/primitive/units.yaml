@@ -293,10 +293,10 @@ primitive-chief:
 	# Fall out (aimed: wears the target's life down to 1) for 80 of his 100 mana, once researched.
 	PwMana:
 	PwFallOut:
-	# Morale: Primitive units within 5 cells attack and defend 10% better (^Morale).
+	# Morale: Primitive units within 9 cells (288 px, .chr 0x19c) attack with half as much again (^Morale).
 	ProximityExternalCondition@MORALE:
 		Condition: morale
-		Range: 5c0
+		Range: 9c0
 		ValidRelationships: Ally
 
 primitive-powerman-shield-of-peace:

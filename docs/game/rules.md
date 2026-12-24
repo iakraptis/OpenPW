@@ -96,7 +96,7 @@ Damage per hit (C, `0x457cc4`):
 
     damage = max(1, attacker attack + attack upgrades − (target armour + armour upgrades))
 
-- The attacker's side is ×1.5 under a status effect (unit flags 0x1f000, likely Morale).
+- The attacker's side is ×1.5, rounded down, under the Chief's morale (unit flags 0x1f000; [The Chief](#the-chief)).
 - The target's armour is raised by a percentage under a shield effect (flags 0xc00).
 - Weapons with a splash radius (weapon record 0x1f8) hit everything inside it
   ([effect.md](../formats/effect.md)).
@@ -192,9 +192,12 @@ defaults. It stops when the building is whole or the berries run out.
 
 ## The Chief
 
-- Morale (help file, Special Abilities: "the Morale of chiefs can add to nearby primitive units"): Primitive units
-  within 5 cells of their Chief get +10% attack and +10% armour. The original values are not known; these are the
-  mod's.
+- Morale (help file, Special Abilities: "the Morale of chiefs can add to nearby primitive units"): every 16 ticks the
+  Chief (`.chr` 0x1f8 bit 0x8) marks the friendly units within 288 px, 9 cells (0x19c), that can take it (0x1f4 bit
+  0x400: most living units of every race; not the BowMachine, nor the Chief himself), and a marked unit attacks with half
+  as much again, rounded down, before armour (C, `FUN_00457480`, `0x4576d7`, `0x457d29`). It gives no armour: the armour
+  bonus next to it in the code has its own flag (0xc00, set at `0x47850d`). OpenPW's has the same bonus and
+  range. **Mod change:** it is for Primitive units only, the BowMachine and other Chiefs included.
 - Fall out (`JW2_11` `Fall out.maz`, unlocked by the upgrade Improve Fall out for Chief): aimed at an enemy unit for
   80 mana (record 0x1e4); it wears the target's HP down to 1 (1 HP per tick) without killing it. The Chief has 100
   mana (`.chr` stat 4), regained at 1 every 16 ticks, as every unit with mana (C, `0x46090a`).
