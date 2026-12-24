@@ -353,6 +353,14 @@ namespace OpenRA.Mods.Pw.Tests
 				Resolve(order.Subject, order);
 		}
 
+		[Desc("How far right of the Orders group's first slot the first of the unit's own actions is, after an interface update.")]
+		public int ActionsOffset()
+		{
+			OpenRA.Widgets.Ui.Tick();
+			var panel = OpenRA.Widgets.Ui.Root.Get("COMMAND_PANEL");
+			return panel.Get($"SLOT_{OpenRA.Mods.Pw.Widgets.Logic.CommandPanelLogic.OrderSlots}").Bounds.X - panel.Get("SLOT_0").Bounds.X;
+		}
+
 		[Desc("Whether exactly these actors are selected.")]
 		public bool SelectedExactly(Actor[] actors) =>
 			Context.World.Selection.Actors.Count == actors.Length && actors.All(a => Context.World.Selection.Contains(a));

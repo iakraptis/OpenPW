@@ -222,7 +222,7 @@ namespace OpenRA.Mods.Pw.Widgets.Logic
 
 			// The slots, each the original 38 px icon scaled with the bar, in two rows: the Orders group (the first
 			// CommandPanelLogic.OrderSlots, three columns, the same commands always in the same places), a divider, then the
-			// unit's own actions in as many columns as fit.
+			// unit's own actions in as many columns as fit. Without Orders (a building's training) the actions start at the left.
 			var size = (int)(SlotSize * bar.Scale);
 			var gap = (commands.Bounds.Height - SlotRows * size) / (SlotRows + 1);
 			const int OrderColumns = CommandPanelLogic.OrderSlots / SlotRows;
@@ -231,7 +231,7 @@ namespace OpenRA.Mods.Pw.Widgets.Logic
 			var dividerWidth = Math.Max(1, (int)(2 * bar.Scale));
 			var dividerX = OrderColumns * (size + gap) + size / 4;
 			ordersDivider.Bounds = new WidgetBounds(dividerX, gap, dividerWidth, commands.Bounds.Height - 2 * gap);
-			var actionsX = dividerX + dividerWidth + size / 4;
+			var actionsX = CommandPanelLogic.HasOrders(world) ? dividerX + dividerWidth + size / 4 : gap;
 			var actionColumns = Math.Max(1, (commands.Bounds.Width - actionsX) / (size + gap));
 			for (var i = 0; i < slots.Length; i++)
 			{
