@@ -2089,16 +2089,13 @@
 	MapEditorData:
 		Categories: Items
 
-# The Chief's morale (docs/game/rules.md): Primitive units near an allied Chief attack and defend 10% better (the
-# value is not known from the original). The Chief grants "morale" (ProximityExternalCondition on primitive-chief).
+# The Chief's morale (docs/game/rules.md): Primitive units near an allied Chief attack with half as much again, as in
+# the original (Pw.exe 0x457d29). The Chief grants "morale" (ProximityExternalCondition on primitive-chief).
 ^Morale:
 	ExternalCondition@MORALE:
 		Condition: morale
 	FirepowerMultiplier@MORALE:
-		Modifier: 110
-		RequiresCondition: morale
-	PwArmorMultiplier@MORALE:
-		Modifier: 110
+		Modifier: 150
 		RequiresCondition: morale
 
 # Invisibility (Pw.exe: .chr 0x1f8 bit 0x2 makes a unit invisible from the start, unit flag 0x40; the check is
